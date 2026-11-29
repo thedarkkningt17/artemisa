@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketplace · Panel de Operaciones</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23DF0000'/%3E%3Ctext x='50' y='66' font-family='Montserrat,Arial,sans-serif' font-size='38' font-weight='900' fill='white' text-anchor='middle' letter-spacing='-2'%3EMA%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --mm-red:#DF0000; --mm-red-dark:#B00000; --mm-red-hover:#C40017;
+  --mm-red-soft:#FFF0F0; --mm-red-soft-2:#FDE4E6;
+  --mm-ink:#1A1A1A; --mm-ink-soft:#3A3A3A;
+  --mm-gray:#6B6B6B; --mm-gray-light:#9A9A9A;
+  --mm-line:#E6E8EC; --mm-bg:#F7F8FA;
+  --radius:12px; --radius-lg:16px;
+  --sidebar-w:260px; --sidebar-w-collapsed:76px;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+  --shadow-md:0 4px 12px rgba(16,24,40,.08);
+  --shadow-lg:0 12px 32px rgba(16,24,40,.12);
+  --transition:.22s cubic-bezier(.4,0,.2,1);
+  --success:#16A34A; --danger:#DC2626; --warning:#D97706;
+  --mm-purple:#7C3AED;
+  --mm-green:#1e7e34; --mm-green-bg:#e6f4ea;
+  --mm-blue:#0066cc; --mm-blue-bg:#e6f0fa;
+}
+
+body{
+  font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--mm-bg); color:var(--mm-ink); line-height:1.55;
+  -webkit-font-smoothing:antialiased; min-height:100vh;
+}
+a{color:inherit}
+button{font-family:inherit}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:#fff;
+  border-right:1px solid var(--mm-line);display:flex;flex-direction:column;
+  z-index:200;transition:width var(--transition),transform var(--transition);overflow:hidden;
+}
+.sidebar__brand{display:flex;align-items:center;gap:12px;padding:20px 20px 18px;border-bottom:1px solid var(--mm-line);flex-shrink:0;text-decoration:none;}
+.sidebar__logo{width:38px;height:38px;border-radius:10px;background:var(--mm-red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;letter-spacing:-1px;flex-shrink:0;box-shadow:0 4px 12px rgba(223,0,0,.28);}
+.sidebar__title{display:flex;flex-direction:column;min-width:0;transition:opacity var(--transition);}
+.sidebar__title strong{font-size:15px;font-weight:800;letter-spacing:-.3px;color:var(--mm-ink);white-space:nowrap;}
+.sidebar__title span{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mm-gray-light);white-space:nowrap;}
+.sidebar__nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;}
+.sidebar__label{font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--mm-gray-light);padding:12px 12px 6px;white-space:nowrap;transition:opacity var(--transition);}
+.sidebar__link{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--mm-ink-soft);cursor:pointer;text-decoration:none;transition:background var(--transition),color var(--transition);white-space:nowrap;position:relative;border:none;background:transparent;text-align:left;width:100%;}
+.sidebar__link:hover{background:#F2F3F5;color:var(--mm-ink)}
+.sidebar__link.is-active{background:var(--mm-red-soft);color:var(--mm-red);font-weight:800;}
+.sidebar__link.is-active::before{content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:4px;height:22px;border-radius:0 3px 3px 0;background:var(--mm-red);}
+.sidebar__icon{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.sidebar__icon svg{width:18px;height:18px;fill:currentColor}
+.sidebar__text{flex:1;overflow:hidden;text-overflow:ellipsis;transition:opacity var(--transition);}
+.sidebar__badge{font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 7px;border-radius:999px;background:var(--mm-red);color:#fff;flex-shrink:0;}
+.sidebar__footer{padding:14px 16px;border-top:1px solid var(--mm-line);font-size:11px;font-weight:600;color:var(--mm-gray-light);white-space:nowrap;transition:opacity var(--transition);flex-shrink:0;}
+.sidebar__footer strong{color:var(--mm-ink);font-weight:800;display:block;font-size:11.5px}
+.sidebar__collapse{position:absolute;top:74px;right:-13px;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--mm-line);color:var(--mm-gray);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-sm);transition:background var(--transition),color var(--transition);z-index:2;}
+.sidebar__collapse:hover{background:var(--mm-red);color:#fff;border-color:var(--mm-red)}
+.sidebar__collapse svg{width:12px;height:12px;transition:transform var(--transition)}
+
+.app.is-collapsed .sidebar{width:var(--sidebar-w-collapsed)}
+.app.is-collapsed .sidebar__title,
+.app.is-collapsed .sidebar__label,
+.app.is-collapsed .sidebar__text,
+.app.is-collapsed .sidebar__badge,
+.app.is-collapsed .sidebar__footer{opacity:0;pointer-events:none;width:0;overflow:hidden}
+.app.is-collapsed .sidebar__link{justify-content:center;padding:12px}
+.app.is-collapsed .sidebar__link.is-active::before{left:-8px}
+.app.is-collapsed .sidebar__collapse svg{transform:rotate(180deg)}
+.app.is-collapsed .main{margin-left:var(--sidebar-w-collapsed)}
+
+/* MAIN */
+.main{flex:1;margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;transition:margin-left var(--transition);min-width:0;}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--mm-line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;min-height:66px;}
+.topbar__left{display:flex;align-items:center;gap:14px;min-width:0}
+.topbar__hamburger{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--mm-line);background:#fff;color:var(--mm-ink);align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition),color var(--transition);}
+.topbar__hamburger:hover{background:var(--mm-red-soft);color:var(--mm-red);border-color:var(--mm-red)}
+.topbar__title{font-size:16px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar__title span{color:var(--mm-red)}
+.topbar__right{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.topbar__date{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mm-gray);white-space:nowrap;}
+.topbar__avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--mm-red),#8E0000);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;letter-spacing:-.3px;box-shadow:0 4px 12px rgba(223,0,0,.25);}
+
+/* CONTENT */
+.content{flex:1;padding:28px;width:100%;}
+
+/* CARDS & FORMS */
+.card{background:#fff;padding:32px;border-radius:var(--radius-lg);border:1px solid var(--mm-line);box-shadow:var(--shadow-sm);margin-bottom:24px;max-width:1100px;margin-inline:auto;}
+.card h2{margin-bottom:20px;font-size:22px;font-weight:800;color:var(--mm-ink);letter-spacing:-.4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h3{margin:22px 0 12px;font-size:17px;font-weight:800;color:var(--mm-ink);letter-spacing:-.3px}
+.breadcrumb{font-size:12px;font-weight:600;color:var(--mm-gray-light);margin-bottom:12px;}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border:none;border-radius:10px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;margin:4px 8px 4px 0;transition:all .15s ease;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.btn-primary{background:var(--mm-red);color:#fff}
+.btn-primary:hover{background:var(--mm-red-hover);color:#fff}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{color:#fff}
+.btn-secondary{background:#F7F8FA;color:var(--mm-ink);border:1px solid var(--mm-line);}
+.btn-ghost{background:transparent;color:var(--mm-gray);border:1px solid var(--mm-line);text-decoration:none;}
+.btn-ghost:hover{color:var(--mm-red);border-color:var(--mm-red);background:var(--mm-red-soft)}
+
+label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.6px;color:var(--mm-gray);margin:16px 0 6px;text-transform:uppercase;}
+input,select,textarea{width:100%;padding:11px 15px;border:1px solid var(--mm-line);border-radius:10px;background:#fff;color:var(--mm-ink);font:inherit;font-size:13.5px;transition:border-color .15s, box-shadow .15s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--mm-red);box-shadow:0 0 0 4px rgba(223,0,0,.1);}
+textarea{resize:vertical;min-height:170px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+textarea[readonly]{background:#F7F8FA;border-color:transparent}
+
+.alert{padding:16px 20px;border-radius:10px;border-left:4px solid;margin:16px 0;font-size:13.5px;line-height:1.55;}
+.alert h3{margin-top:0;font-size:15px;margin-bottom:8px;color:var(--mm-ink);}
+.alert p{margin-bottom:6px}
+.alert p:last-child{margin-bottom:0}
+.alert ul, .alert ol{margin:8px 0 0 20px}
+.alert ul li, .alert ol li{margin-bottom:4px}
+.alert-info{background:var(--mm-red-soft);border-color:var(--mm-red)}
+.alert-warning{background:#FFFBEB;border-color:#F59E0B}
+.alert-success{background:#F0FDF4;border-color:var(--success)}
+.alert-danger{background:#FEF2F2;border-color:var(--danger)}
+
+.oracle{background:#F7F8FA;border-left:4px solid var(--mm-line);padding:16px 20px;border-radius:10px;margin:16px 0;font-size:13.5px;color:var(--mm-ink-soft);}
+.oracle h3{margin-top:0;font-size:14px;color:var(--mm-ink);margin-bottom:8px;font-weight:800;}
+.oracle p{margin:4px 0}
+
+/* TARJETAS */
+.fin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:20px;}
+.fin-card{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--mm-line);border-radius:var(--radius);padding:20px;text-decoration:none;color:var(--mm-ink);box-shadow:var(--shadow-sm);transition:all .2s ease;position:relative;overflow:hidden;}
+.fin-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--mm-red);transform:scaleX(0);transform-origin:left;transition:transform .25s ease;}
+.fin-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:var(--mm-red-soft-2);}
+.fin-card:hover::before{transform:scaleX(1);}
+.fin-card-icon{font-size:28px;line-height:1;margin-bottom:4px;}
+.fin-card-title{font-size:15px;font-weight:800;color:var(--mm-ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.fin-card-desc{font-size:12.5px;color:var(--mm-gray);line-height:1.5;}
+.fin-card-arrow{margin-top:auto;align-self:flex-end;color:var(--mm-red);font-size:18px;font-weight:800;transition:transform .15s;}
+.fin-card:hover .fin-card-arrow{transform:translateX(4px);}
+
+/* FAQ */
+.faq-cats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;}
+.faq-cat-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#F7F8FA;color:var(--mm-gray);border:1px solid var(--mm-line);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;transition:all .15s;}
+.faq-cat-pill:hover{border-color:var(--mm-red);color:var(--mm-red);background:var(--mm-red-soft);}
+.faq-cat-pill.active{background:var(--mm-red);color:#fff;border-color:var(--mm-red);}
+.faq-counter{font-size:12.5px;color:var(--mm-gray);margin-bottom:12px;}
+.faq-counter b{color:var(--mm-red);font-weight:800;}
+.faq-item{border:1px solid var(--mm-line);border-radius:10px;margin-bottom:12px;overflow:hidden;background:#fff;}
+.faq-item summary{padding:16px 22px;cursor:pointer;font-weight:700;font-size:14px;color:var(--mm-ink);list-style:none;position:relative;transition:background .15s;}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:'+';position:absolute;right:22px;top:50%;transform:translateY(-50%);color:var(--mm-red);font-size:20px;font-weight:800;transition:transform .2s;}
+.faq-item[open] summary::after{content:'−'}
+.faq-item summary:hover{background:#F7F8FA}
+.faq-answer{padding:0 22px 18px;font-size:13.5px;color:var(--mm-ink-soft);line-height:1.65;}
+.faq-answer p{margin-bottom:10px}
+.faq-answer p:last-child{margin-bottom:0}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;vertical-align:middle;letter-spacing:.2px;}
+.badge-blue{background:var(--mm-blue-bg);color:var(--mm-blue)}
+.badge-green{background:var(--mm-green-bg);color:var(--mm-green)}
+.badge-red{background:var(--mm-red);color:#fff}
+.badge-purple{background:#EDE9FE;color:#5B21B6}
+.badge-gray{background:#F7F8FA;color:var(--mm-gray);border:1px solid var(--mm-line)}
+
+/* TOAST + OVERLAY */
+.toast{position:fixed;bottom:32px;right:32px;padding:15px 22px;border-radius:10px;background:var(--mm-ink);color:#fff;font-size:13.5px;font-weight:700;box-shadow:0 10px 25px rgba(0,0,0,.2);animation:slideIn .3s cubic-bezier(.175,.885,.32,1.275);z-index:1000;}
+@keyframes slideIn{from{transform:translateY(20px);opacity:0}}
+.overlay{display:none;position:fixed;inset:0;background:rgba(16,24,40,.45);backdrop-filter:blur(2px);z-index:150;opacity:0;transition:opacity var(--transition);}
+.overlay.is-visible{display:block;opacity:1}
+
+/* RESPONSIVE */
+@media (max-width:880px){
+  .sidebar{transform:translateX(-100%);width:var(--sidebar-w)}
+  .app.is-mobile-open .sidebar{transform:translateX(0);box-shadow:var(--shadow-lg)}
+  .app.is-mobile-open .overlay.is-visible{display:block;opacity:1}
+  .app.is-collapsed .sidebar{width:var(--sidebar-w)}
+  .app.is-collapsed .sidebar__title,
+  .app.is-collapsed .sidebar__label,
+  .app.is-collapsed .sidebar__text,
+  .app.is-collapsed .sidebar__badge,
+  .app.is-collapsed .sidebar__footer{opacity:1;pointer-events:auto;width:auto}
+  .app.is-collapsed .sidebar__link{justify-content:flex-start;padding:11px 12px}
+  .app.is-collapsed .sidebar__link.is-active::before{left:-12px}
+  .app.is-collapsed .main{margin-left:0}
+  .main{margin-left:0}
+  .topbar__hamburger{display:flex}
+  .topbar{padding:12px 16px}
+  .content{padding:18px}
+  .sidebar__collapse{display:none}
+  .card{padding:22px 20px}
+  .btn{width:100%;justify-content:center;margin:6px 0}
+}
+@media (max-width:640px){
+  .card h2{font-size:18px}
+  .fin-grid{grid-template-columns:1fr}
+  .toast{bottom:20px;right:20px;left:20px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="sidebar__brand" href="#/">
+      <div class="sidebar__logo">MA</div>
+      <div class="sidebar__title"><strong>MediaMarkt</strong><span>Panel Operaciones</span></div>
+    </a>
+    <button type="button" class="sidebar__collapse" id="btnCollapse" aria-label="Colapsar menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <nav class="sidebar__nav">
+      <div class="sidebar__label">Módulos</div>
+      <a class="sidebar__link" href="reparaciones.html"><span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span><span class="sidebar__text">Reparaciones</span><span class="sidebar__badge">↗</span></a>
+      <a class="sidebar__link" href="estado-pedido.html"><span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4z"/></svg></span><span class="sidebar__text">Estado de Pedido</span><span class="sidebar__badge">↗</span></a>
+      <a class="sidebar__link is-active" href="#/"><span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg></span><span class="sidebar__text">Marketplace</span></a>
+      <a class="sidebar__link" href="financiacion.html"><span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></span><span class="sidebar__text">Financiación</span><span class="sidebar__badge">↗</span></a>
+    </nav>
+    <div class="sidebar__footer"><strong>Ledezma Enterprises</strong>Portal interno · 2026</div>
+  </aside>
+
+  <div class="overlay" id="sidebarOverlay"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar__left">
+        <button type="button" class="topbar__hamburger" id="mobileToggle" aria-label="Abrir menú"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+        <div class="topbar__title">Marketplace <span>· Panel de Operaciones</span></div>
+      </div>
+      <div class="topbar__right"><span class="topbar__date" id="topbarDate"></span><div class="topbar__avatar">MM</div></div>
+    </header>
+    <main class="content"><div id="contenido"></div></main>
+  </div>
+</div>
+
+<script>
+/* ===== UTILS ===== */
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const formatearFechaCompra = (f) => { if(!f) return '__________'; const [y,m,d]=f.split('-'); return `${d}/${m}/${y}`; };
+async function copiarTexto(t){ try{ if(navigator.clipboard&&window.isSecureContext){ await navigator.clipboard.writeText(t); return true; } const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); const ok=document.execCommand('copy'); ta.remove(); return ok; }catch{ return false; } }
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); }
+
+/* ===== STATE ===== */
+const state = { datos: {}, tipoActual: null };
+
+/* ===== DATA ===== */
+const tiposMarketplace = {
+  pedido:{icono:'📦',label:'Consulta de pedido',desc:'El cliente consulta el estado, detalles o seguimiento de un pedido de Marketplace.',categoria:'Market Places Información General',cola:'Market Places no entrega',estado:'Pendiente',campos:[{id:'numeroPedido',label:'Nº pedido Market Place'},{id:'fechaCompra',label:'Fecha de la compra',tipo:'date'},{id:'nombre',label:'Nombre y apellidos'},{id:'telefono',label:'Teléfono de contacto'},{id:'email',label:'Email pedido'},{id:'detalle',label:'Detalle de la consulta',tipo:'textarea'}]},
+  envio:{icono:'🚚',label:'Incidencia en el envío',desc:'Retraso, pérdida, daño en el transporte o problema con la entrega.',categoria:'Market Places Demora en transporte',cola:'Market no entrega',estado:'Pendiente',campos:[{id:'numeroPedido',label:'Nº pedido Market Place'},{id:'fechaCompra',label:'Fecha de la compra',tipo:'date'},{id:'nombre',label:'Nombre y apellidos'},{id:'telefono',label:'Teléfono de contacto'},{id:'email',label:'Email pedido'},{id:'detalle',label:'Detalle de la incidencia',tipo:'textarea'}]},
+  devolucion:{icono:'🔄',label:'Devolución Marketplace',desc:'El cliente quiere devolver un producto comprado a un vendedor Marketplace.',categoria:'Market Places Devoluciones',cola:'Market places no devoluciones',estado:'Pendiente',campos:[{id:'numeroPedido',label:'Nº pedido Market Place'},{id:'fechaCompra',label:'Fecha de la compra',tipo:'date'},{id:'nombre',label:'Nombre y apellidos'},{id:'telefono',label:'Teléfono de contacto'},{id:'email',label:'Email pedido'},{id:'detalle',label:'Motivo de la devolución',tipo:'textarea'}]},
+  garantia:{icono:'🛠️',label:'Garantía o reparación',desc:'Producto Marketplace con defecto o avería.',categoria:'Market Places Reparaciones',cola:'Market Places no reparaciones',estado:'Pendiente',campos:[{id:'numeroPedido',label:'Nº pedido Market Place'},{id:'fechaCompra',label:'Fecha de la compra',tipo:'date'},{id:'nombre',label:'Nombre y apellidos'},{id:'telefono',label:'Teléfono de contacto'},{id:'email',label:'Email pedido'},{id:'detalle',label:'Descripción del fallo',tipo:'textarea'}]},
+  vendedor:{icono:'💬',label:'Market Places Cancelación',desc:'El cliente quiere contactar directamente con el vendedor.',categoria:'Market Places Cancelación',cola:'Market No cancelaciones',estado:'Pendiente',campos:[{id:'numeroPedido',label:'Nº pedido Market Place'},{id:'fechaCompra',label:'Fecha de la compra',tipo:'date'},{id:'nombre',label:'Nombre y apellidos'},{id:'telefono',label:'Teléfono de contacto'},{id:'email',label:'Email pedido'},{id:'detalle',label:'Detalle de la solicitud',tipo:'textarea'}]},
+  reclamacion:{icono:'⚠️',label:'Reclamación',desc:'Reclamación formal sobre un pedido, vendedor o servicio.',categoria:'Market Places Información general',cola:'Market Places no entrega',estado:'Pendiente',campos:[{id:'numeroPedido',label:'Nº pedido Market Place'},{id:'fechaCompra',label:'Fecha de la compra',tipo:'date'},{id:'nombre',label:'Nombre y apellidos'},{id:'telefono',label:'Teléfono de contacto'},{id:'email',label:'Email pedido'},{id:'detalle',label:'Detalle de la reclamación',tipo:'textarea'}]}
+};
+
+function plantillaMarketplace(tipo, d){
+  if(!tiposMarketplace[tipo]) return '';
+  return `Hola,
+
+Nos ha contactado un cliente en relación a una compra Market Place realizada en nuestra web por Market Places y solicita (${d.detalle || '__________'}) Informamos que el área encargada contactara con SELLER, que este vendedor externo pueda contactar con el cliente para ayudarle con su solicitud.
+
+Adjuntamos los datos del cliente:
+Nº pedido Market Place: ${d.numeroPedido || '__________'}
+Fecha de la compra: ${formatearFechaCompra(d.fechaCompra)}
+Nombre y apellidos: ${d.nombre || '__________'}
+Teléfono de contacto: ${d.telefono || '__________'}
+Email pedido: ${d.email || '__________'}
+Por favor, realizad las gestiones oportunas según lo solicitado por el cliente.
+
+Muchas gracias`;
+}
+
+const faqsMarketplace = [
+  { categoria:'contacto', q:'¿Cómo puedo contactar con el vendedor de mi pedido Marketplace?', a:`<p>Si realizaste la compra como <strong>usuario registrado</strong>, puedes contactar directamente con el vendedor desde <strong>Área de Cliente → Mis pedidos</strong>.</p>` },
+  { categoria:'pedidos', q:'¿Cuándo recibiré mi pedido?', a:`<p>Cuando el vendedor envíe tu pedido, recibirás un <strong>email con la información de seguimiento</strong>.</p>` },
+  { categoria:'productos', q:'Mi producto ha llegado defectuoso. ¿Qué puedo hacer?', a:`<p>Contacta con el <strong>vendedor</strong> para que pueda revisar el caso y ofrecerte una solución.</p>` },
+  { categoria:'devoluciones', q:'Quiero devolver un producto Marketplace. ¿Cómo puedo hacerlo?', a:`<p>Dispones de <strong>30 días</strong> para devolver un producto Marketplace. Contacta directamente con el <strong>vendedor</strong>.</p>` }
+];
+const categoriasFaqsMarketplace = {
+  contacto:{label:'📞 Contacto'}, pedidos:{label:'📦 Pedidos y envíos'}, productos:{label:'🛠️ Productos'}, devoluciones:{label:'🔄 Devoluciones'}
+};
+
+/* ===== RENDER ===== */
+function renderOracle(o){
+  return `<div class="oracle"><h3>🖥️ Oracle</h3><p><strong>Categoría:</strong> ${esc(o.categoria)}</p><p><strong>Cola:</strong> ${esc(o.cola)}</p><p><strong>Estado:</strong> ${esc(o.estado)}</p></div>`;
+}
+function renderCampo(c){
+  const v = state.datos[c.id] ?? '';
+  const id = `campo-${c.id}`;
+  if(c.tipo==='select') return `<label for="${id}">${esc(c.label)}</label><select id="${id}" data-campo="${c.id}">${c.opciones.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  if(c.tipo==='textarea') return `<label for="${id}">${esc(c.label)}</label><textarea id="${id}" data-campo="${c.id}">${esc(v)}</textarea>`;
+  if(c.tipo==='date') return `<label for="${id}">${esc(c.label)}</label><input type="date" id="${id}" data-campo="${c.id}" value="${esc(v)}">`;
+  return `<label for="${id}">${esc(c.label)}</label><input type="text" id="${id}" data-campo="${c.id}" value="${esc(v)}">`;
+}
+
+/* ===== VISTAS ===== */
+function viewHome(){
+  const cards = Object.entries(tiposMarketplace).map(([slug,t])=>`
+    <a class="fin-card" href="#/gestion/${slug}">
+      <span class="fin-card-icon">${t.icono}</span>
+      <span class="fin-card-title">${esc(t.label)}</span>
+      <span class="fin-card-desc">${esc(t.desc)}</span>
+      <span class="fin-card-arrow">→</span>
+    </a>`).join('');
+  return `
+    <div class="card">
+      <div class="breadcrumb">Inicio &gt; Marketplace</div>
+      <h2>🛒 Marketplace</h2>
+      <p style="color:var(--mm-gray);margin-bottom:16px">Selecciona el tipo de gestión que necesita el cliente.</p>
+      <div class="fin-grid">${cards}</div>
+      <h3 style="margin-top:28px">Preguntas frecuentes</h3>
+      <div class="faq-cats">
+        ${Object.entries(categoriasFaqsMarketplace).map(([k,c])=>`<a class="faq-cat-pill" href="#/faq/${k}">${c.label}</a>`).join('')}
+      </div>
+    </div>`;
+}
+
+function viewGestion(slug){
+  const t = tiposMarketplace[slug]; if(!t) return viewNotFound();
+  state.tipoActual = slug;
+  return `
+    <div class="card">
+      <div class="breadcrumb">Marketplace &gt; ${esc(t.label)}</div>
+      <h2>${t.icono} ${esc(t.label)}</h2>
+      <p style="color:var(--mm-gray);margin-bottom:16px">${esc(t.desc)}</p>
+      ${renderOracle(t)}
+      ${t.campos.map(renderCampo).join('')}
+      <h3>📧 Vista previa</h3>
+      <textarea id="preview" readonly></textarea>
+      <div style="margin-top:24px">
+        <button class="btn btn-success" data-copiar>📋 Copiar plantilla</button>
+        <a class="btn btn-ghost" href="#/">⬅ Volver</a>
+      </div>
+    </div>`;
+}
+
+function viewFaq(cat){
+  const lista = faqsMarketplace.filter(f=>f.categoria===cat);
+  const catLabel = categoriasFaqsMarketplace[cat]?.label || cat;
+  return `
+    <div class="card">
+      <div class="breadcrumb">Marketplace &gt; FAQ &gt; ${esc(catLabel)}</div>
+      <h2>❓ ${esc(catLabel)}</h2>
+      <div class="faq-cats">
+        ${Object.entries(categoriasFaqsMarketplace).map(([k,c])=>`<a class="faq-cat-pill ${k===cat?'active':''}" href="#/faq/${k}">${c.label}</a>`).join('')}
+      </div>
+      <div class="faq-counter">Resultados: <b>${lista.length}</b></div>
+      ${lista.length ? lista.map((f,i)=>`
+        <details class="faq-item" ${i===0?'open':''}>
+          <summary>${esc(f.q)}</summary>
+          <div class="faq-answer">${f.a}</div>
+        </details>`).join('') : '<div class="alert alert-warning">Sin preguntas en esta categoría.</div>'}
+      <div style="margin-top:24px"><a class="btn btn-ghost" href="#/">⬅ Volver</a></div>
+    </div>`;
+}
+
+function viewNotFound(){
+  return `<div class="card"><div class="alert alert-warning"><h3>Página no encontrada</h3></div><a class="btn btn-primary" href="#/">Volver al inicio</a></div>`;
+}
+
+/* ===== PREVIEW ===== */
+function montarPreview(){
+  const ta = document.getElementById('preview');
+  if(!ta) return;
+  const render = ()=>{ ta.value = plantillaMarketplace(state.tipoActual, state.datos); };
+  render();
+  document.querySelectorAll('[data-campo]').forEach(inp=>{
+    inp.addEventListener('input', ()=>{ state.datos[inp.dataset.campo] = inp.value; render(); });
+  });
+  document.querySelector('[data-copiar]')?.addEventListener('click', e=>{
+    copiarTexto(ta.value).then(ok=>{
+      if(ok){ e.target.textContent='✅ Copiado'; setTimeout(()=>e.target.textContent='📋 Copiar plantilla',2000); toast('Plantilla copiada'); }
+    });
+  });
+}
+
+/* ===== ROUTER ===== */
+function router(){
+  const hash = location.hash.replace(/^#\/?/, '');
+  const p = hash.split('/').filter(Boolean);
+  const cont = document.getElementById('contenido');
+
+  if(p.length === 0){ cont.innerHTML = viewHome(); return; }
+  if(p[0] === 'gestion' && p[1]){ cont.innerHTML = viewGestion(p[1]); montarPreview(); return; }
+  if(p[0] === 'faq' && p[1]){ cont.innerHTML = viewFaq(p[1]); return; }
+  cont.innerHTML = viewNotFound();
+}
+
+/* ===== SIDEBAR + INIT ===== */
+document.getElementById('btnCollapse')?.addEventListener('click', ()=>document.getElementById('app').classList.toggle('is-collapsed'));
+document.getElementById('mobileToggle')?.addEventListener('click', ()=>{ document.getElementById('app').classList.toggle('is-mobile-open'); document.getElementById('sidebarOverlay').classList.toggle('is-visible'); });
+document.getElementById('sidebarOverlay')?.addEventListener('click', ()=>{ document.getElementById('app').classList.remove('is-mobile-open'); document.getElementById('sidebarOverlay').classList.remove('is-visible'); });
+
+window.addEventListener('hashchange', router);
+window.addEventListener('DOMContentLoaded', ()=>{
+  const el = document.getElementById('topbarDate');
+  if(el) el.textContent = new Date().toLocaleDateString('es-ES',{weekday:'short',day:'2-digit',month:'short'}).toUpperCase();
+  router();
+});
+</script>
+</body>
+</html>

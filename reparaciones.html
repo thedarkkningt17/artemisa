@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo de reparaciones · MediaMarkt</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23DF0000'/%3E%3Ctext x='50' y='66' font-family='Montserrat,Arial,sans-serif' font-size='38' font-weight='900' fill='white' text-anchor='middle' letter-spacing='-2'%3EMA%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --mm-red:#DF0000;
+  --mm-red-dark:#B00000;
+  --mm-red-soft:#FFF0F0;
+  --mm-ink:#1A1A1A;
+  --mm-ink-soft:#3A3A3A;
+  --mm-gray:#6B6B6B;
+  --mm-gray-light:#9A9A9A;
+  --mm-line:#E6E8EC;
+  --mm-bg:#F7F8FA;
+  --radius:12px;
+  --radius-lg:16px;
+  --sidebar-w:280px;
+  --sidebar-w-collapsed:76px;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+  --shadow-md:0 4px 12px rgba(16,24,40,.08);
+  --shadow-lg:0 12px 32px rgba(16,24,40,.12);
+  --transition:.22s cubic-bezier(.4,0,.2,1);
+}
+
+body{
+  font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--mm-bg);color:var(--mm-ink);line-height:1.55;
+  -webkit-font-smoothing:antialiased;min-height:100vh;
+}
+a{color:inherit}
+button{font-family:inherit}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+  background:#fff;border-right:1px solid var(--mm-line);
+  display:flex;flex-direction:column;z-index:200;
+  transition:width var(--transition),transform var(--transition);
+  overflow:hidden;
+}
+.sidebar__brand{
+  display:flex;align-items:center;gap:12px;
+  padding:20px 20px 18px;border-bottom:1px solid var(--mm-line);flex-shrink:0;
+  text-decoration:none;
+}
+.sidebar__logo{
+  width:38px;height:38px;border-radius:10px;background:var(--mm-red);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;letter-spacing:-1px;flex-shrink:0;
+  box-shadow:0 4px 12px rgba(223,0,0,.28);
+}
+.sidebar__title{display:flex;flex-direction:column;min-width:0;transition:opacity var(--transition)}
+.sidebar__title strong{font-size:15px;font-weight:800;letter-spacing:-.3px;color:var(--mm-ink);white-space:nowrap}
+.sidebar__title span{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mm-gray-light);white-space:nowrap}
+.sidebar__nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.sidebar__label{
+  font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--mm-gray-light);padding:12px 12px 6px;white-space:nowrap;
+  transition:opacity var(--transition);
+}
+.sidebar__link{
+  display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;
+  font-size:13.5px;font-weight:600;color:var(--mm-ink-soft);cursor:pointer;
+  text-decoration:none;transition:background var(--transition),color var(--transition);
+  white-space:nowrap;position:relative;border:none;background:transparent;text-align:left;width:100%;
+}
+.sidebar__link:hover{background:#F2F3F5;color:var(--mm-ink)}
+.sidebar__link.is-active{background:var(--mm-red-soft);color:var(--mm-red);font-weight:800}
+.sidebar__link.is-active::before{
+  content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);
+  width:4px;height:22px;border-radius:0 3px 3px 0;background:var(--mm-red);
+}
+.sidebar__icon{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.sidebar__icon svg{width:19px;height:19px}
+.sidebar__text{flex:1;overflow:hidden;text-overflow:ellipsis;transition:opacity var(--transition)}
+.sidebar__badge{
+  font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 7px;
+  border-radius:999px;background:var(--mm-red);color:#fff;flex-shrink:0;
+}
+.sidebar__footer{
+  padding:14px 16px;border-top:1px solid var(--mm-line);
+  font-size:11px;font-weight:600;color:var(--mm-gray-light);
+  white-space:nowrap;transition:opacity var(--transition);flex-shrink:0;
+}
+.sidebar__footer strong{color:var(--mm-ink);font-weight:800;display:block;font-size:11.5px}
+.sidebar__collapse{
+  position:absolute;top:74px;right:-13px;width:26px;height:26px;border-radius:50%;
+  background:#fff;border:1px solid var(--mm-line);color:var(--mm-gray);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:var(--shadow-sm);z-index:2;
+  transition:background var(--transition),color var(--transition);
+}
+.sidebar__collapse:hover{background:var(--mm-red);color:#fff;border-color:var(--mm-red)}
+.sidebar__collapse svg{width:12px;height:12px;transition:transform var(--transition)}
+
+.app.is-collapsed .sidebar{width:var(--sidebar-w-collapsed)}
+.app.is-collapsed .sidebar__title,
+.app.is-collapsed .sidebar__label,
+.app.is-collapsed .sidebar__text,
+.app.is-collapsed .sidebar__badge,
+.app.is-collapsed .sidebar__footer{opacity:0;pointer-events:none;width:0;overflow:hidden}
+.app.is-collapsed .sidebar__link{justify-content:center;padding:12px}
+.app.is-collapsed .sidebar__link.is-active::before{left:-8px}
+.app.is-collapsed .sidebar__collapse svg{transform:rotate(180deg)}
+.app.is-collapsed .main{margin-left:var(--sidebar-w-collapsed)}
+
+/* MAIN */
+.main{flex:1;margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;transition:margin-left var(--transition);min-width:0}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;z-index:100;background:rgba(255,255,255,.88);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--mm-line);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px 28px;min-height:66px;
+}
+.topbar__left{display:flex;align-items:center;gap:14px;min-width:0}
+.topbar__hamburger{
+  display:none;width:38px;height:38px;border-radius:10px;
+  border:1px solid var(--mm-line);background:#fff;color:var(--mm-ink);
+  align-items:center;justify-content:center;cursor:pointer;
+}
+.topbar__hamburger:hover{background:var(--mm-red-soft);color:var(--mm-red);border-color:var(--mm-red)}
+.topbar__title{font-size:16px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__title span{color:var(--mm-red)}
+.topbar__right{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.topbar__date{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mm-gray);white-space:nowrap}
+.topbar__avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--mm-red),#8E0000);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:800;letter-spacing:-.3px;
+  box-shadow:0 4px 12px rgba(223,0,0,.25);
+}
+
+/* CONTENT */
+.content{flex:1;padding:28px;width:100%}
+.page-body{max-width:1180px;margin-inline:auto}
+
+/* CARD */
+.card{
+  background:#fff;border:1px solid var(--mm-line);border-radius:var(--radius-lg);
+  padding:24px 26px;box-shadow:var(--shadow-sm);margin-bottom:18px;
+}
+.card h2{font-size:clamp(18px,2vw,22px);font-weight:800;letter-spacing:-.5px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";width:5px;height:20px;border-radius:3px;background:var(--mm-red);flex-shrink:0}
+.card h3{font-size:15.5px;font-weight:800;letter-spacing:-.2px;margin:14px 0 10px}
+.card p{font-size:13.5px;color:var(--mm-ink-soft);line-height:1.65;margin-bottom:10px}
+.card p:last-child{margin-bottom:0}
+
+/* INFO BLOCKS */
+.info,.warning,.success,.error,.oracle{
+  border-radius:10px;padding:14px 16px;margin:10px 0;font-size:13px;line-height:1.6;
+}
+.info{background:#E6F1FB;border-left:4px solid #2563eb;color:#0b3a75}
+.warning{background:#FFF6E5;border-left:4px solid #E08700;color:#5a3a00}
+.success{background:#E8F7EE;border-left:4px solid #00A650;color:#004d26}
+.error{background:#FFF0F0;border-left:4px solid var(--mm-red);color:#7a0000}
+.oracle{background:#F1EBFF;border-left:4px solid #6B4EFF;color:#2b1666}
+.info h2,.warning h2,.success h2,.error h2,.oracle h3{font-size:14px;font-weight:800;margin-bottom:6px;color:inherit}
+.info h2::before,.warning h2::before,.success h2::before,.error h2::before,.oracle h3::before{display:none}
+.info p,.warning p,.success p,.error p,.oracle p{color:inherit;margin-bottom:6px;font-size:13px}
+.info ul,.warning ul,.success ul,.error ul,.oracle ul{margin-left:18px;margin-top:6px}
+.info li,.warning li,.success li,.error li,.oracle li{margin-bottom:3px}
+
+/* FORMS */
+label{display:block;font-size:11px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--mm-gray);margin-bottom:6px;margin-top:12px}
+input,select,textarea{
+  width:100%;font-family:inherit;font-size:13.5px;padding:10px 13px;
+  border:1px solid var(--mm-line);border-radius:9px;outline:none;
+  transition:border-color var(--transition),box-shadow var(--transition);
+  background:#fff;color:var(--mm-ink);margin-bottom:4px;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--mm-red);box-shadow:0 0 0 3px rgba(223,0,0,.1)}
+textarea{min-height:180px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.7;background:#F7F8FA}
+
+/* BOTONES */
+.btn{
+  font-family:inherit;font-size:13px;font-weight:800;letter-spacing:.3px;
+  padding:10px 18px;border-radius:10px;border:1px solid transparent;
+  cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  transition:transform .15s,background var(--transition),box-shadow var(--transition);
+  margin:4px 4px 4px 0;text-decoration:none;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn-green{background:#00A650;color:#fff;border-color:#00A650}
+.btn-green:hover{background:#008a43}
+.btn-blue{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn-blue:hover{background:#1d4ed8}
+.btn-red{background:var(--mm-red);color:#fff;border-color:var(--mm-red)}
+.btn-red:hover{background:var(--mm-red-dark)}
+.btn-purple{background:#6B4EFF;color:#fff;border-color:#6B4EFF}
+.btn-purple:hover{background:#5238d9}
+
+/* HEADER INTERNO */
+.header{
+  background:#fff;border:1px solid var(--mm-line);border-left:4px solid var(--mm-red);
+  border-radius:var(--radius);padding:18px 22px;margin-bottom:16px;
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  box-shadow:var(--shadow-sm);
+}
+.header h2{font-size:clamp(16px,1.8vw,20px);font-weight:800;letter-spacing:-.4px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.header h2::before{display:none}
+.breadcrumb{font-size:11.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--mm-gray-light)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.badge-green{background:#E8F7EE;color:#004d26}
+.badge-blue{background:#E6F1FB;color:#0b3a75}
+.badge-red{background:var(--mm-red-soft);color:var(--mm-red)}
+
+.case-summary{
+  background:#fff;border:1px solid var(--mm-line);border-radius:var(--radius);
+  padding:14px 20px;margin-bottom:18px;display:flex;gap:26px;flex-wrap:wrap;
+  box-shadow:var(--shadow-sm);
+}
+.case-item{font-size:13px;color:var(--mm-ink-soft)}
+.case-item strong{display:block;font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mm-gray-light);margin-bottom:3px}
+
+/* FOOTER */
+.site-footer{
+  padding:22px 28px;border-top:1px solid var(--mm-line);background:#fff;color:var(--mm-gray);
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;
+  font-size:12px;letter-spacing:.2px;
+}
+.site-footer strong{color:var(--mm-ink);font-weight:800}
+
+/* OVERLAY */
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(16,24,40,.45);
+  backdrop-filter:blur(2px);z-index:150;opacity:0;transition:opacity var(--transition);
+}
+.overlay.is-visible{display:block;opacity:1}
+
+/* SCROLL */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#cfd2d8;border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:#9ca3af}
+
+/* HERO */
+.dash__hero{
+  background:linear-gradient(120deg,#1A1A1A 0%,#2E0B0B 100%);
+  border-radius:var(--radius-lg);padding:30px 34px;color:#fff;
+  position:relative;overflow:hidden;box-shadow:var(--shadow-lg);margin-bottom:22px;
+}
+.dash__hero::before{
+  content:"";position:absolute;top:-80px;right:-60px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(223,0,0,.55) 0%,transparent 68%);pointer-events:none;
+}
+.dash__hero::after{
+  content:"";position:absolute;bottom:-100px;left:20%;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.05) 0%,transparent 70%);pointer-events:none;
+}
+.dash__hero-inner{
+  position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:28px;
+  justify-content:space-between;align-items:flex-end;
+}
+.dash__eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;
+  color:#FF8A8A;margin-bottom:14px;
+}
+.dash__eyebrow::before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:var(--mm-red);box-shadow:0 0 0 4px rgba(223,0,0,.25);
+}
+.dash__greeting{font-size:clamp(24px,3.2vw,34px);font-weight:800;letter-spacing:-1px;line-height:1.15;margin-bottom:10px}
+.dash__greeting .accent{color:#FF5252}
+.dash__sub{font-size:14px;color:rgba(255,255,255,.72);font-weight:500;max-width:60ch;line-height:1.6}
+.dash__clock{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;flex-shrink:0}
+.dash__clock-time{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-1.2px;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+.dash__clock-date{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.55)}
+
+/* HUB DE PROCESOS */
+.hub-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:16px;
+  margin-top:16px;
+}
+.hub-card{
+  display:flex;flex-direction:column;gap:8px;
+  background:#fff;border:1px solid var(--mm-line);border-radius:var(--radius);
+  padding:20px;text-decoration:none;color:var(--mm-ink);
+  box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  cursor:pointer;
+}
+.hub-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:var(--mm-red);transform:scaleX(0);transform-origin:left;
+  transition:transform .25s ease;
+}
+.hub-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:#FDE4E6}
+.hub-card:hover::before{transform:scaleX(1)}
+.hub-card__icon{font-size:26px;line-height:1}
+.hub-card__title{font-size:15px;font-weight:800;color:var(--mm-ink)}
+.hub-card__desc{font-size:12.5px;color:var(--mm-gray);line-height:1.5}
+.hub-card__arrow{margin-top:auto;align-self:flex-end;color:var(--mm-red);font-weight:800;font-size:18px;transition:transform .15s}
+.hub-card:hover .hub-card__arrow{transform:translateX(4px)}
+
+/* RESPONSIVE */
+@media (max-width:880px){
+  .sidebar{transform:translateX(-100%);width:var(--sidebar-w)}
+  .app.is-mobile-open .sidebar{transform:translateX(0);box-shadow:var(--shadow-lg)}
+  .app.is-mobile-open .overlay.is-visible{display:block;opacity:1}
+  .app.is-collapsed .sidebar{width:var(--sidebar-w)}
+  .app.is-collapsed .sidebar__title,
+  .app.is-collapsed .sidebar__label,
+  .app.is-collapsed .sidebar__text,
+  .app.is-collapsed .sidebar__badge,
+  .app.is-collapsed .sidebar__footer{opacity:1;pointer-events:auto;width:auto}
+  .app.is-collapsed .sidebar__link{justify-content:flex-start;padding:11px 12px}
+  .app.is-collapsed .sidebar__link.is-active::before{left:-12px}
+  .app.is-collapsed .main{margin-left:0}
+  .main{margin-left:0}
+  .topbar__hamburger{display:flex}
+  .topbar{padding:12px 16px}
+  .content{padding:18px}
+  .sidebar__collapse{display:none}
+}
+@media (max-width:720px){
+  .card{padding:18px 18px}
+  .header{flex-direction:column;align-items:flex-start}
+  .case-summary{gap:14px}
+  .site-footer{flex-direction:column;text-align:center;justify-content:center}
+  .dash__hero{padding:22px 20px}
+  .dash__hero-inner{align-items:flex-start;gap:20px}
+  .dash__clock{text-align:left;align-items:flex-start}
+  .dash__clock-time{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a class="sidebar__brand" href="#/">
+      <div class="sidebar__logo">MA</div>
+      <div class="sidebar__title">
+        <strong>MediaMarkt</strong>
+        <span>Panel Operaciones</span>
+      </div>
+    </a>
+    <button type="button" class="sidebar__collapse" id="btnCollapse" aria-label="Colapsar menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <nav class="sidebar__nav">
+      <div class="sidebar__label">Módulos</div>
+
+      <a class="sidebar__link is-active" href="#/" data-nav="inicio" onclick="mostrarInicio()">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span>
+        <span class="sidebar__text">Reparaciones</span>
+      </a>
+
+      <a class="sidebar__link" href="estado-pedido.html" data-nav="estado-pedido">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4z"/></svg></span>
+        <span class="sidebar__text">Estado de Pedido</span>
+        <span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="marketplace.html" data-nav="marketplace">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg></span>
+        <span class="sidebar__text">Marketplace</span>
+        <span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="financiacion.html" data-nav="financiacion">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></span>
+        <span class="sidebar__text">Financiación</span>
+        <span class="sidebar__badge">↗</span>
+      </a>
+
+      <div class="sidebar__label">Herramientas</div>
+
+      <a class="sidebar__link" href="reparaciones.html#sat" data-nav="sat">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></span>
+        <span class="sidebar__text">Buscar SAT</span>
+        <span class="sidebar__badge">↗</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <strong>Ledezma Enterprises</strong>
+      Portal interno · 2026
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar__left">
+        <button class="topbar__hamburger" id="hamburgerBtn" aria-label="Abrir menú">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <div class="topbar__title">Módulo de <span>reparaciones</span></div>
+      </div>
+      <div class="topbar__right">
+        <div class="topbar__date" id="topbarDate"></div>
+        <div class="topbar__avatar">OP</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div id="contenido"></div>
+    </div>
+
+    <footer class="site-footer">
+      <span><strong>Ledezma Enterprises</strong> · Módulo de reparaciones</span>
+      <span>Portal interno · 2026</span>
+    </footer>
+  </div>
+
+  <div class="overlay" id="sidebarOverlay"></div>
+</div>
+
+<script>
+/* ================== VARIABLES GLOBALES ================== */
+let fechaCompraGlobal = "";
+let tipoArticuloGlobal = "";
+let origenCompraGlobal = "";
+let reclamacionSeleccionada = "";
+let reclamacionGCSeleccionada = "";
+
+/* ================== UTILIDADES UI ================== */
+const app = document.getElementById("app");
+const overlay = document.getElementById("sidebarOverlay");
+
+document.getElementById("btnCollapse").addEventListener("click", () => {
+  app.classList.toggle("is-collapsed");
+});
+document.getElementById("hamburgerBtn").addEventListener("click", () => {
+  app.classList.toggle("is-mobile-open");
+  overlay.classList.toggle("is-visible");
+});
+overlay.addEventListener("click", () => {
+  app.classList.remove("is-mobile-open");
+  overlay.classList.remove("is-visible");
+});
+
+/* Fecha topbar */
+function pintarFechaTopbar(){
+  const el = document.getElementById("topbarDate");
+  if(!el) return;
+  const d = new Date();
+  const dias = ["DOM","LUN","MAR","MIÉ","JUE","VIE","SÁB"];
+  const meses = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+  el.textContent = `${dias[d.getDay()]} ${d.getDate()} ${meses[d.getMonth()]}`;
+}
+pintarFechaTopbar();
+
+/* Marcar enlace activo (seguro: no falla si no existe el data-nav) */
+function marcarActivo(nav){
+  document.querySelectorAll(".sidebar__link").forEach(a=>a.classList.remove("is-active"));
+  const el = document.querySelector(`.sidebar__link[data-nav="${nav}"]`);
+  if(el) el.classList.add("is-active");
+}
+
+/* ================== INICIO (hub con tarjetas) ================== */
+function mostrarInicio(){
+  marcarActivo("inicio");
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <section class="dash__hero">
+        <div class="dash__hero-inner">
+          <div>
+            <div class="dash__eyebrow">Panel de Operaciones</div>
+            <h1 class="dash__greeting">Módulo de <span class="accent">reparaciones</span></h1>
+            <p class="dash__sub">Selecciona el proceso que necesitas gestionar.</p>
+          </div>
+          <div class="dash__clock">
+            <div class="dash__clock-time" id="clockTime">--:--:--</div>
+            <div class="dash__clock-date" id="clockDate">Cargando…</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="card">
+        <h2>🔧 Procesos de reparación</h2>
+        <p style="color:var(--mm-gray);margin-bottom:16px">Elige el flujo que corresponde a la solicitud del cliente.</p>
+        <div class="hub-grid">
+          <a class="hub-card" onclick="iniciarReparaciones()">
+            <span class="hub-card__icon">🔧</span>
+            <span class="hub-card__title">Solicitud de Reparaciones</span>
+            <span class="hub-card__desc">Alta de reparación en garantía o fuera de garantía.</span>
+            <span class="hub-card__arrow">→</span>
+          </a>
+          <a class="hub-card" onclick="iniciarReclamacionReparaciones()">
+            <span class="hub-card__icon">🛡️</span>
+            <span class="hub-card__title">Reclamación de reparaciones</span>
+            <span class="hub-card__desc">Demoras, cambios, anulaciones o calidad de la reparación.</span>
+            <span class="hub-card__arrow">→</span>
+          </a>
+          <a class="hub-card" onclick="abrirBuscadorSAT()">
+            <span class="hub-card__icon">🔍</span>
+            <span class="hub-card__title">Buscar SAT de la marca</span>
+            <span class="hub-card__desc">Teléfonos y horarios de los servicios técnicos oficiales.</span>
+            <span class="hub-card__arrow">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  `;
+  iniciarRelojHero();
+}
+
+let __clockHeroInterval = null;
+function iniciarRelojHero(){
+  if(__clockHeroInterval) clearInterval(__clockHeroInterval);
+  const tick = () => {
+    const t = document.getElementById("clockTime");
+    const dEl = document.getElementById("clockDate");
+    if(!t || !dEl){ clearInterval(__clockHeroInterval); __clockHeroInterval=null; return; }
+    const d = new Date();
+    t.textContent =
+      String(d.getHours()).padStart(2,'0') + ":" +
+      String(d.getMinutes()).padStart(2,'0') + ":" +
+      String(d.getSeconds()).padStart(2,'0');
+    const dias = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+    const meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+    dEl.textContent = `${dias[d.getDay()]} · ${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()}`;
+  };
+  tick();
+  __clockHeroInterval = setInterval(tick, 1000);
+}
+
+/* ================== REPARACIONES ================== */
+function iniciarReparaciones(){
+  marcarActivo("inicio");
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🔧 Solicitud de Reparaciones</h2>
+        <label>Fecha de compra</label>
+        <input type="date" id="fechaCompra">
+        <button class="btn btn-red" onclick="validarGarantia()">Continuar</button>
+        <button class="btn btn-blue" onclick="mostrarInicio()">⬅ Volver</button>
+      </div>
+    </div>
+  `;
+}
+
+function validarGarantia(){
+  const fechaInput = document.getElementById("fechaCompra").value;
+  if(!fechaInput){ alert("Selecciona una fecha"); return; }
+  fechaCompraGlobal = fechaInput;
+
+  const fechaCompra = new Date(fechaInput); fechaCompra.setHours(0,0,0,0);
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const diferenciaDias = Math.floor((hoy - fechaCompra)/(1000*60*60*24));
+  const fechaFinGarantia = new Date(fechaCompra);
+  fechaFinGarantia.setFullYear(fechaFinGarantia.getFullYear()+3);
+
+  if(diferenciaDias <= 60){
+    const restantes = 60 - diferenciaDias;
+    document.getElementById("contenido").innerHTML = `
+      <div class="page-body">
+        <div class="card">
+          <div class="success">
+            <h2>🟢 En plazo de devolución</h2>
+            <p>Al cliente todavía le quedan <strong>${restantes}</strong> días para devolver el artículo.</p>
+          </div>
+          <button class="btn btn-red" onclick="iniciarReparaciones()">Nuevo caso</button>
+          <button class="btn btn-blue" onclick="mostrarInicio()">⬅ Inicio</button>
+        </div>
+      </div>`;
+    return;
+  }
+  if(hoy > fechaFinGarantia){ preguntarSeguro(); return; }
+  validarDanioGarantia();
+}
+
+function danioNoCubierto(){
+  preguntarSeguro("El artículo presenta un daño que no está cubierto por la garantía.");
+}
+
+function preguntarSeguro(mensaje = "Han transcurrido más de 3 años desde la compra."){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <div class="warning">
+          <h2>🔴 Fuera de garantía</h2>
+          <p>${mensaje}</p>
+          <p>¿El cliente contrató un seguro en el momento de la compra?</p>
+        </div>
+        <button class="btn btn-green" onclick="validarSeguro()">✅ Sí</button>
+        <button class="btn btn-red" onclick="seguroNo()">❌ No</button>
+        <button class="btn btn-blue" onclick="iniciarReparaciones()">⬅ Nuevo caso</button>
+      </div>
+    </div>`;
+}
+
+/* ================== PAQUETERÍA / GRAN CARGA ================== */
+function articuloPaqueteria(){
+  tipoArticuloGlobal = "Paquetería";
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="header">
+        <div>
+          <h2>📦 Reparación - Paquetería</h2>
+          <div class="breadcrumb">Inicio › Reparaciones › Paquetería</div>
+        </div>
+        <span class="badge badge-blue">Garantía vigente</span>
+      </div>
+      <div class="case-summary">
+        <div class="case-item"><strong>Fecha compra</strong>${fechaCompraGlobal}</div>
+        <div class="case-item"><strong>Tipo artículo</strong>${tipoArticuloGlobal}</div>
+      </div>
+      <div class="card">
+        <h3>Seleccione la opción deseada</h3>
+        <p>El cliente puede gestionar la reparación mediante:</p>
+        <button class="btn btn-blue" onclick="opcionTienda()">🏪 Gestión en tienda</button>
+        <button class="btn btn-green" onclick="opcionOnline()">🚚 Gestión online</button>
+        <button class="btn btn-red" onclick="volverTipoArticulo()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+function articuloGranCarga(){
+  tipoArticuloGlobal = "Gran carga";
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="header">
+        <div>
+          <h2>🏠 Reparación - Gran Carga</h2>
+          <div class="breadcrumb">Inicio › Reparaciones › Gran carga</div>
+        </div>
+        <span class="badge badge-blue">Garantía vigente</span>
+      </div>
+      <div class="case-summary">
+        <div class="case-item"><strong>Fecha compra</strong>${fechaCompraGlobal}</div>
+        <div class="case-item"><strong>Tipo artículo</strong>${tipoArticuloGlobal}</div>
+      </div>
+      <div class="card">
+        <h3>¿Dónde realizó la compra?</h3>
+        <button class="btn btn-blue" onclick="granCargaTienda()">🏪 Nuestra tienda física</button>
+        <button class="btn btn-green" onclick="granCargaWeb()">🌐 Nuestra página web</button>
+        <button class="btn btn-red" onclick="volverTipoArticulo()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+function granCargaTienda(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🏠 Gran Carga - Compra en Tienda Física</h2>
+        <div class="info"><p>El cliente dispone de dos opciones para solicitar la reparación.</p></div>
+        <button class="btn btn-blue" onclick="granCargaTiendaVisita()">🏪 Acudir a tienda física</button>
+        <button class="btn btn-green" onclick="granCargaCorreo()">📧 Solicitud por correo</button>
+        <button class="btn btn-red" onclick="articuloGranCarga()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+function granCargaTiendaVisita(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🏪 Visita a Tienda Física</h2>
+        <div class="warning">
+          <p>El cliente puede acudir a cualquiera de nuestras tiendas físicas.</p>
+          <p>No es necesario acudir a la misma tienda donde realizó la compra.</p>
+          <p>Debe presentar únicamente la factura.</p>
+          <p>Desde la tienda se solicitará la visita del técnico al domicilio.</p>
+          <p>Recuerda solicitar los datos del cliente para dejar registro de la gestión.</p>
+        </div>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Solicitud de reparación en garantía</p>
+          <p><strong>Cola:</strong> 1er Nivel</p>
+          <p><strong>Estado:</strong> Resuelto</p>
+        </div>
+        <label>Artículo</label>
+        <input type="text" id="gcArticulo" oninput="actualizarPlantillaGC1()">
+        <label>Información del fallo</label>
+        <input type="text" id="gcFallo" oninput="actualizarPlantillaGC1()">
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaGC1" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarGC1(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="granCargaTienda()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaGC1();
+}
+
+function actualizarPlantillaGC1(){
+  const articulo = document.getElementById("gcArticulo")?.value || "__________";
+  const fallo = document.getElementById("gcFallo")?.value || "__________";
+  document.getElementById("plantillaGC1").value =
+`Buenos días,
+
+Se comunica un cliente por un artículo de Gran Carga (${articulo}) que presenta el siguiente fallo: ${fallo}.
+
+El artículo fue adquirido el ${fechaCompraGlobal} en una de nuestras tiendas físicas.
+
+Se informa al cliente de las opciones disponibles para solicitar la reparación. Tras recibir la información, el cliente indica que acudirá a una de nuestras tiendas físicas con la factura para tramitar la solicitud.
+
+Muchas gracias.`;
+}
+
+function copiarGC1(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaGC1").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+function granCargaCorreo(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>📧 Solicitud por Correo - Gran Carga</h2>
+        <div class="warning">
+          <h3>📌 Información para el agente</h3>
+          <p>Se enviará al cliente una plantilla de Oracle por correo electrónico.</p>
+          <p>El cliente deberá responder adjuntando:</p>
+          <ul>
+            <li>Fotografía de la factura.</li>
+            <li>Breve descripción del fallo.</li>
+            <li>Teléfono de contacto.</li>
+            <li>Dirección donde se encuentra el artículo.</li>
+          </ul>
+          <p>⚠️ Recuerda pulsar <strong>Guardar</strong> y posteriormente <strong>Enviar</strong>.</p>
+        </div>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Solicitud de reparación en garantía</p>
+          <p><strong>Cola:</strong> SAT</p>
+          <p><strong>Estado:</strong> Resuelto</p>
+        </div>
+        <label>Artículo</label>
+        <input type="text" id="gcArticuloSAT" oninput="actualizarPlantillaSAT()">
+        <label>Información del fallo</label>
+        <input type="text" id="gcFalloSAT" oninput="actualizarPlantillaSAT()">
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaSAT" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaSAT(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="granCargaTienda()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaSAT();
+}
+
+function actualizarPlantillaSAT(){
+  const articulo = document.getElementById("gcArticuloSAT")?.value || "__________";
+  const fallo = document.getElementById("gcFalloSAT")?.value || "__________";
+  document.getElementById("plantillaSAT").value =
+`Buenos días,
+
+Se comunica un cliente por un artículo de Gran Carga (${articulo}) adquirido el ${fechaCompraGlobal} en una de nuestras tiendas físicas.
+
+El cliente informa del siguiente fallo:
+
+${fallo}
+
+Se le informa que recibirá un correo electrónico y deberá responder adjuntando:
+
+- Fotografía de la factura.
+- Breve descripción del fallo.
+- Teléfono de contacto.
+- Dirección donde se encuentra el artículo.
+
+Una vez recibida la información, el departamento correspondiente continuará con la gestión de la reparación.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaSAT(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaSAT").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+/* ================== TIENDA FÍSICA ================== */
+function opcionTienda(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🏪 Gestión en Tienda Física</h2>
+        <div class="warning">
+          <h3>📌 Información para el agente</h3>
+          <p>Indique al cliente que debe acudir a cualquiera de nuestras tiendas físicas con:</p>
+          <ul>
+            <li>Artículo a reparar.</li>
+            <li>Factura o comprobante de compra.</li>
+          </ul>
+        </div>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Solicitud de reparación en garantía</p>
+          <p><strong>Cola:</strong> 1er Nivel</p>
+          <p><strong>Estado:</strong> Resuelto</p>
+        </div>
+        <label>Nombre del artículo</label>
+        <input type="text" id="nombreArticuloTienda" oninput="actualizarPlantillaTienda()">
+        <label>Origen de compra</label>
+        <select id="origenCompraTienda" onchange="actualizarPlantillaTienda()">
+          <option value="una de nuestras tiendas">una de nuestras tiendas</option>
+          <option value="nuestra web">nuestra web</option>
+        </select>
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaTienda" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaTienda(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="articuloPaqueteria()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaTienda();
+}
+
+function actualizarPlantillaTienda(){
+  const articulo = document.getElementById("nombreArticuloTienda")?.value || "__________";
+  const origen = document.getElementById("origenCompraTienda")?.value || "una de nuestras tiendas";
+  document.getElementById("plantillaTienda").value =
+`Buenos días,
+
+Un cliente nos informa que adquirió un artículo de paquetería (${articulo}) el ${fechaCompraGlobal}, en ${origen}.
+
+Se informa al cliente de las opciones disponibles para tramitar una reparación en garantía. Tras recibir la información, el cliente decide acudir a una de nuestras tiendas físicas para gestionar la reparación.
+
+Quedamos a la espera de la gestión correspondiente.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaTienda(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaTienda").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+/* ================== GESTIÓN ONLINE ================== */
+function opcionOnline(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🚚 Gestión Online</h2>
+        <div class="warning">
+          <h3>⚠ Importante</h3>
+          <p>El cliente debe disponer del número de serie del artículo.</p>
+          <p>Sin el número de serie no será posible completar el formulario.</p>
+        </div>
+        <a href="https://reparaciones.mediamarkt.es/portal/task/create" target="_blank" class="btn btn-blue">🌐 Abrir Portal ZIR</a>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Solicitud de reparación en garantía</p>
+          <p><strong>Cola:</strong> 1er Nivel</p>
+          <p><strong>Estado:</strong> Resuelto</p>
+          <p><strong>Pedido:</strong> Completar</p>
+          <p><strong>Tipo de pedido:</strong> Completar</p>
+          <p><strong>Teléfono:</strong> Verificar</p>
+        </div>
+        <label>Nombre del artículo</label>
+        <input type="text" id="nombreArticulo" oninput="actualizarPlantillaOnline()">
+        <label>Origen de compra</label>
+        <select id="origenCompra" onchange="actualizarPlantillaOnline()">
+          <option value="una de nuestras tiendas">una de nuestras tiendas</option>
+          <option value="nuestra web">nuestra web</option>
+        </select>
+        <label>Orden de trabajo</label>
+        <input type="text" id="ordenTrabajo" placeholder="E601-XXXXXX-R-C" oninput="actualizarPlantillaOnline()">
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaOnline" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaOnline(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="articuloPaqueteria()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaOnline();
+}
+
+function actualizarPlantillaOnline(){
+  const articulo = document.getElementById("nombreArticulo")?.value || "__________";
+  const origen = document.getElementById("origenCompra")?.value || "una de nuestras tiendas";
+  const orden = document.getElementById("ordenTrabajo")?.value || "E601-XXXXXX-R-C";
+  document.getElementById("plantillaOnline").value =
+`Buenos días,
+
+Un cliente nos informa que adquirió un artículo de paquetería (${articulo}) el ${fechaCompraGlobal}, en ${origen}.
+
+Se informa al cliente de las opciones disponibles para tramitar una reparación en garantía. Tras recibir la información, el cliente decide gestionarla a través del Portal ZIR.
+
+Se realiza la solicitud correspondiente con la orden de trabajo ${orden} y se informa al cliente del procedimiento.
+
+Quedamos a la espera de la gestión correspondiente.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaOnline(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaOnline").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+/* ================== VOLVER AL TIPO DE ARTÍCULO ================== */
+function volverTipoArticulo(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>¿Qué tipo de artículo es?</h2>
+        <button class="btn btn-green" onclick="articuloPaqueteria()">📦 Paquetería</button>
+        <button class="btn btn-blue" onclick="articuloGranCarga()">🏠 Gran carga</button>
+        <button class="btn btn-purple" onclick="articuloTVPatinetes()">📺 TV · 🚲 Bicicletas · 🛴 Patinetes</button>
+      </div>
+    </div>`;
+}
+
+/* ================== GRAN CARGA WEB ================== */
+function granCargaWeb(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🌐 Gran Carga - Compra Web</h2>
+        <div class="info"><p>Seleccione la opción que prefiera el cliente para gestionar la reparación.</p></div>
+        <button class="btn btn-green" onclick="granCargaWebSAT()">📨 Escalar directamente a SAT</button>
+        <button class="btn btn-blue" onclick="granCargaWebTienda()">🏪 Acudir a tienda física</button>
+        <button class="btn btn-red" onclick="articuloGranCarga()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+function granCargaWebTienda(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🏪 Compra Web - Tienda Física</h2>
+        <div class="warning">
+          <p>El cliente puede acudir a cualquiera de nuestras tiendas físicas.</p>
+          <p>No es necesario acudir a la tienda más cercana ni a una concreta.</p>
+          <p>Debe presentar la factura o comprobante de compra.</p>
+          <p>Desde la tienda se solicitará la visita técnica correspondiente.</p>
+          <p>Recuerda solicitar los datos del cliente para dejar registro de la gestión.</p>
+        </div>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Solicitud de reparación en garantía</p>
+          <p><strong>Cola:</strong> 1er Nivel</p>
+          <p><strong>Estado:</strong> Resuelto</p>
+        </div>
+        <label>Artículo</label>
+        <input type="text" id="gcWebArticulo" oninput="actualizarPlantillaWebTienda()">
+        <label>Información del fallo</label>
+        <input type="text" id="gcWebFallo" oninput="actualizarPlantillaWebTienda()">
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaWebTienda" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaWebTienda(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="granCargaWeb()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaWebTienda();
+}
+
+function granCargaWebSAT(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>📨 Escalado SAT</h2>
+        <div class="warning">
+          <p>Solicita al cliente la siguiente información:</p>
+          <ul>
+            <li>Número de pedido online.</li>
+            <li>Teléfono de contacto.</li>
+            <li>Dirección donde se encuentra el artículo.</li>
+            <li>Breve descripción del fallo.</li>
+          </ul>
+        </div>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Solicitud de reparación en garantía</p>
+          <p><strong>Cola:</strong> SAT</p>
+          <p><strong>Estado:</strong> Pendiente</p>
+          <p><strong>Pedido:</strong> Completar</p>
+          <p><strong>Tipo de pedido:</strong> Completar</p>
+        </div>
+        <label>Artículo</label><input type="text" id="satArticulo" oninput="actualizarPlantillaWebSAT()">
+        <label>Número de pedido</label><input type="text" id="satPedido" oninput="actualizarPlantillaWebSAT()">
+        <label>Teléfono de contacto</label><input type="text" id="satTelefono" oninput="actualizarPlantillaWebSAT()">
+        <label>Dirección</label><input type="text" id="satDireccion" oninput="actualizarPlantillaWebSAT()">
+        <label>Descripción del fallo</label><input type="text" id="satFallo" oninput="actualizarPlantillaWebSAT()">
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaWebSAT" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaWebSAT(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="granCargaWeb()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaWebSAT();
+}
+
+function actualizarPlantillaWebSAT(){
+  const articulo = document.getElementById("satArticulo")?.value || "__________";
+  const pedido = document.getElementById("satPedido")?.value || "__________";
+  const telefono = document.getElementById("satTelefono")?.value || "__________";
+  const direccion = document.getElementById("satDireccion")?.value || "__________";
+  const fallo = document.getElementById("satFallo")?.value || "__________";
+  document.getElementById("plantillaWebSAT").value =
+`Buenos días,
+
+Cliente llama porque su artículo de Gran Carga (${articulo}) que fue adquirido el ${fechaCompraGlobal}, no está funcionando de forma correcta.
+
+Adjuntamos los datos para la solicitud:
+
+Pedido: ${pedido}
+
+Teléfono de contacto: ${telefono}
+
+Dirección: ${direccion}
+
+Breve descripción del fallo: ${fallo}
+
+Agradecemos la ayuda para la gestión solicitada por el cliente.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaWebSAT(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaWebSAT").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+/* ================== TV / BICICLETAS / PATINETES ================== */
+function articuloTVPatinetes(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="header">
+        <div>
+          <h2>📺 TV · 🚲 Bicicletas · 🛴 Patinetes</h2>
+          <div class="breadcrumb">Inicio › Reparaciones › TV / Bicicletas / Patinetes</div>
+        </div>
+        <span class="badge badge-blue">Front Office Reparaciones</span>
+      </div>
+      <div class="card">
+        <div class="warning">
+          <h3>📌 Gestión</h3>
+          <p>La solicitud debe escalarse al equipo de Front Office Reparaciones.</p>
+          <p>Si son antes de las <strong>18:00 hora España</strong>, se puede realizar transferencia directa en llamada.</p>
+          <p>Si son las 18:00 o más tarde, no será posible transferir y únicamente se dejará el caso escalado.</p>
+        </div>
+        <div class="info">
+          <h3>🕒 Hora actual España</h3>
+          <h3>NO HAY TRANSFERENCIAS FINES DE SEMANA O FESTIVOS</h3>
+          <div id="horaEspana" style="font-size:22px;font-weight:800;">Cargando...</div>
+        </div>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Solicitud de reparación en garantía</p>
+          <p><strong>Cola:</strong> Front Office Reparaciones</p>
+          <p><strong>Estado:</strong> Pendiente</p>
+        </div>
+        <label>Tipo de artículo</label>
+        <select id="foTipoArticulo" onchange="actualizarPlantillaFO()">
+          <option value="Televisor">Televisor</option>
+          <option value="Bicicleta eléctrica">Bicicleta eléctrica</option>
+          <option value="Patinete eléctrico">Patinete eléctrico</option>
+        </select>
+        <label>Compra realizada en</label>
+        <select id="foOrigen" onchange="actualizarPlantillaFO()">
+          <option value="nuestra tienda">nuestra tienda</option>
+          <option value="nuestra web">nuestra web</option>
+        </select>
+        <label>Pedido</label><input type="text" id="foPedido" oninput="actualizarPlantillaFO()">
+        <label>Teléfono de contacto</label><input type="text" id="foTelefono" oninput="actualizarPlantillaFO()">
+        <label>Dirección del artículo</label><input type="text" id="foDireccion" oninput="actualizarPlantillaFO()">
+        <label>Descripción del fallo</label><input type="text" id="foFallo" oninput="actualizarPlantillaFO()">
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaFO" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaFO(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-red" onclick="volverTipoArticulo()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaFO();
+  actualizarHoraEspana();
+}
+
+function actualizarPlantillaFO(){
+  const tipo = document.getElementById("foTipoArticulo")?.value || "Televisor";
+  const origen = document.getElementById("foOrigen")?.value || "nuestra tienda";
+  const pedido = document.getElementById("foPedido")?.value || "__________";
+  const telefono = document.getElementById("foTelefono")?.value || "__________";
+  const direccion = document.getElementById("foDireccion")?.value || "__________";
+  const fallo = document.getElementById("foFallo")?.value || "__________";
+  document.getElementById("plantillaFO").value =
+`Buenos días,
+
+Cliente se comunica porque su ${tipo} no funciona de forma correcta.
+
+Presenta el siguiente fallo:
+
+${fallo}
+
+Adjuntamos la información necesaria para la solicitud.
+
+Compra realizada en: ${origen}
+
+Pedido: ${pedido}
+
+Teléfono de contacto: ${telefono}
+
+Dirección del artículo: ${direccion}
+
+Breve descripción del fallo: ${fallo}
+
+Agradecemos la ayuda compañeros con la petición del cliente.
+
+Quedo atento a cualquier comentario.`;
+}
+
+function copiarPlantillaFO(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaFO").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+function actualizarHoraEspana(){
+  function refrescar(){
+    const ahora = new Date();
+    const horaMadrid = new Date(ahora.toLocaleString("en-US",{timeZone:"Europe/Madrid"}));
+    const h = horaMadrid.getHours(), m = horaMadrid.getMinutes(), s = horaMadrid.getSeconds();
+    const horaTexto = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    const reloj = document.getElementById("horaEspana");
+    if(!reloj) return;
+    let estado = (h >= 9 && h < 18)
+      ? `<div class="success">🟢 Transferencia disponible</div>`
+      : `<div class="error">🔴 Fuera de horario de transferencia</div>`;
+    reloj.innerHTML = `${horaTexto}${estado}`;
+  }
+  refrescar();
+  if(!window.__clockInterval){ window.__clockInterval = setInterval(refrescar,1000); }
+}
+
+/* ================== SEGUROS ================== */
+function preguntarTipoSeguro(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <div class="warning">
+          <h2>📱 Tipo de artículo</h2>
+          <p>La compra es anterior al 01/05/2023.</p>
+          <p>¿El artículo es un teléfono móvil?</p>
+        </div>
+        <button class="btn btn-green" onclick="seguroMovil()">📱 Sí</button>
+        <button class="btn btn-blue" onclick="seguroDomestic()">📦 No</button>
+        <button class="btn btn-red" onclick="iniciarReparaciones()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+function validarSeguro(){
+  const fechaLimite = new Date("2023-05-01");
+  const fechaCompra = new Date(fechaCompraGlobal);
+  if(fechaCompra >= fechaLimite) seguroSi();
+  else preguntarTipoSeguro();
+}
+
+function seguroSi(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="header">
+        <div>
+          <h2>🛡️ Uso de póliza Square Trade</h2>
+          <div class="breadcrumb">Inicio › Reparaciones › Fuera de garantía › Seguro</div>
+        </div>
+        <span class="badge badge-green">Seguro contratado</span>
+      </div>
+      <div class="card">
+        <div class="info">
+          <p>El cliente confirma que contrató un seguro. Debe contactar con:</p>
+          <h2>📞 900 905 098</h2>
+          <p>Seleccionando la opción <strong>1</strong> para hacer uso de la póliza.</p>
+        </div>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Square Trade - Uso de póliza</p>
+          <p><strong>Cola:</strong> 1er Nivel</p>
+          <p><strong>Estado:</strong> Resuelto</p>
+        </div>
+        <label>Artículo</label>
+        <input type="text" id="seguroArticulo" oninput="actualizarPlantillaSeguro()">
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaSeguro" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaSeguro(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="iniciarReparaciones()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaSeguro();
+}
+
+function actualizarPlantillaSeguro(){
+  const articulo = document.getElementById("seguroArticulo")?.value || "__________";
+  document.getElementById("plantillaSeguro").value =
+`Buenos días,
+
+Nos contacta un cliente porque su artículo (${articulo}) no funciona de forma correcta.
+
+El artículo fue adquirido el ${fechaCompraGlobal}.
+
+Por este motivo se informa al cliente que el artículo se encuentra fuera de garantía.
+
+Se consulta con el cliente si adquirió un seguro en el momento de la compra. El cliente confirma que sí dispone de seguro.
+
+Se facilita el teléfono 900 905 098 y se informa de que debe seleccionar la opción 1 para hacer uso de la póliza.
+
+Cliente conforme.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaSeguro(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaSeguro").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+function seguroMovil(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="header">
+        <div>
+          <h2>🛡️ Uso de póliza Square Trade</h2>
+          <div class="breadcrumb">Inicio › Reparaciones › Fuera de garantía › Seguro</div>
+        </div>
+        <span class="badge badge-green">Seguro contratado</span>
+      </div>
+      <div class="card">
+        <div class="info">
+          <p>El cliente confirma que contrató un seguro. Debe contactar con:</p>
+          <h2>📞 871 182 501</h2>
+          <p>✉ servicioalcliente@squaretrade.es</p>
+          <p><strong>Horario:</strong><br>L-V: 10:00-22:00 · Sáb: 10:00-16:00</p>
+        </div>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Square Trade - Uso de póliza</p>
+          <p><strong>Cola:</strong> 1er Nivel</p>
+          <p><strong>Estado:</strong> Resuelto</p>
+        </div>
+        <label>Artículo</label>
+        <input type="text" id="seguroArticuloMovil" oninput="actualizarPlantillaSeguroMovil()">
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaSeguroMovil" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaSeguroMovil(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="preguntarTipoSeguro()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaSeguroMovil();
+}
+
+function actualizarPlantillaSeguroMovil(){
+  const articulo = document.getElementById("seguroArticuloMovil")?.value || "__________";
+  document.getElementById("plantillaSeguroMovil").value =
+`Buenos días,
+
+Nos contacta un cliente porque su artículo (${articulo}) presenta una incidencia.
+
+El artículo fue adquirido el ${fechaCompraGlobal}.
+
+Se valida que la compra es anterior al 01/05/2023 y el cliente confirma que dispone de seguro.
+
+Al tratarse de un teléfono móvil se facilita el contacto de Square Trade.
+
+Teléfono:
+871182501
+
+Correo:
+servicioalcliente@squaretrade.es
+
+Horario informado al cliente:
+
+Lunes a Viernes: 10:00 a 22:00
+Sábados: 10:00 a 16:00
+
+Cliente conforme.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaSeguroMovil(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaSeguroMovil").value);
+  const original = btn.innerHTML;
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = original; }, 1500);
+}
+
+function seguroDomestic(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="header">
+        <div>
+          <h2>🛡️ Uso de póliza Domestic & General</h2>
+          <div class="breadcrumb">Inicio › Reparaciones › Fuera de garantía › Seguro</div>
+        </div>
+        <span class="badge badge-green">Seguro contratado</span>
+      </div>
+      <div class="card">
+        <div class="info">
+          <p>El cliente confirma que contrató un seguro. Debe contactar con:</p>
+          <h2>📞 900 823 608</h2>
+          <p>✉ soporte.clientes@domesticandgeneral.com</p>
+          <p><strong>Horario:</strong><br>L-V: 08:00-20:00 · Sáb: 09:00-20:00</p>
+        </div>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Suscripciones - Uso de póliza</p>
+          <p><strong>Cola:</strong> 1er Nivel</p>
+          <p><strong>Estado:</strong> Resuelto</p>
+        </div>
+        <label>Artículo</label>
+        <input type="text" id="seguroArticuloDomestic" oninput="actualizarPlantillaSeguroDomestic()">
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaSeguroDomestic" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaSeguroDomestic(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="preguntarTipoSeguro()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaSeguroDomestic();
+}
+
+function actualizarPlantillaSeguroDomestic(){
+  const articulo = document.getElementById("seguroArticuloDomestic")?.value || "__________";
+  document.getElementById("plantillaSeguroDomestic").value =
+`Buenos días,
+
+Nos contacta un cliente porque su artículo (${articulo}) presenta una incidencia.
+
+El artículo fue adquirido el ${fechaCompraGlobal}.
+
+Se valida que la compra es anterior al 01/05/2023 y el cliente confirma que dispone de seguro.
+
+Al no tratarse de un teléfono móvil se facilita el contacto de Domestic & General.
+
+Teléfono:
+900823608
+
+Correo:
+soporte.clientes@domesticandgeneral.com
+
+Horario informado al cliente:
+
+Lunes a Viernes: 08:00 a 20:00
+Sábados: 09:00 a 20:00
+
+Cliente conforme.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaSeguroDomestic(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaSeguroDomestic").value);
+  const original = btn.innerHTML;
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = original; }, 1500);
+}
+
+function seguroNo(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="header">
+        <div>
+          <h2>🔧 Reparación fuera de garantía</h2>
+          <div class="breadcrumb">Inicio › Reparaciones › Fuera de garantía › Sin seguro</div>
+        </div>
+        <span class="badge badge-red">Fuera de garantía</span>
+      </div>
+      <div class="card">
+        <div class="warning">
+          <h3>⚠ Seleccione el tipo de artículo</h3>
+          <p>El cliente no dispone de seguro asociado a la compra.</p>
+          <p>Seleccione el tipo de artículo para continuar con la gestión.</p>
+        </div>
+        <button class="btn btn-green" onclick="menuPaqueteriaFueraGarantia()">📦 Paquetería</button>
+        <button class="btn btn-blue" onclick="fueraGarantiaTipoGranCarga()">🏠 Gran carga</button>
+        <button class="btn btn-red" onclick="iniciarReparaciones()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+function validarDanioGarantia(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <div class="warning">
+          <h2>🔍 Validación de garantía</h2>
+          <p>¿La incidencia corresponde a un defecto de fabricación?</p>
+          <p><strong>Ejemplos NO cubiertos por garantía:</strong></p>
+          <ul>
+            <li>Golpes</li><li>Caídas</li><li>Pantalla rota</li><li>Líquidos</li><li>Mal uso</li>
+          </ul>
+        </div>
+        <button class="btn btn-green" onclick="mostrarTiposArticulo()">✅ Sí</button>
+        <button class="btn btn-red" onclick="danioNoCubierto()">❌ No</button>
+      </div>
+    </div>`;
+}
+
+function mostrarTiposArticulo(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>¿Qué tipo de artículo es?</h2>
+        <button class="btn btn-green" onclick="articuloPaqueteria()">📦 Paquetería</button>
+        <button class="btn btn-blue" onclick="articuloGranCarga()">🏠 Gran carga</button>
+        <button class="btn btn-purple" onclick="articuloTVPatinetes()">📺 TV · 🚲 Bicicletas · 🛴 Patinetes</button>
+      </div>
+    </div>`;
+}
+
+/* ================== FUERA DE GARANTÍA - PAQUETERÍA ================== */
+function menuPaqueteriaFueraGarantia(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="header">
+        <div>
+          <h2>📦 Paquetería fuera de garantía</h2>
+          <div class="breadcrumb">Inicio › Reparaciones › Fuera de garantía › Paquetería</div>
+        </div>
+        <span class="badge badge-red">Fuera de garantía</span>
+      </div>
+      <div class="card">
+        <div class="warning">
+          <h3>⚠ Importante</h3>
+          <p>Este procedimiento NO aplica para productos PAE.</p>
+          <p><strong>Ejemplos de PAE:</strong></p>
+          <ul>
+            <li>Cafeteras</li><li>Tostadoras</li><li>Freidoras de aire</li>
+            <li>Batidoras</li><li>Planchas</li><li>Hervidores de agua</li>
+          </ul>
+        </div>
+        <h3>Seleccione una opción</h3>
+        <button class="btn btn-blue" onclick="fueraGarantiaPaqueteriaTienda()">🏪 Acudir a tienda</button>
+        <button class="btn btn-green" onclick="fueraGarantiaPaqueteriaHub()">🚚 HUB Service Center</button>
+        <button class="btn btn-red" onclick="seguroNo()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+function fueraGarantiaPaqueteriaTienda(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🏪 Reparación fuera de garantía - Tienda física</h2>
+        <div class="info">
+          <p>El cliente puede acudir a cualquiera de nuestras tiendas físicas con el artículo.</p>
+          <p>Desde la tienda podrán ayudarle con la gestión de la reparación.</p>
+        </div>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Solicitud de reparación fuera de garantía</p>
+          <p><strong>Cola:</strong> 1er Nivel</p>
+          <p><strong>Estado:</strong> Resuelto</p>
+        </div>
+        <label>Artículo</label>
+        <input type="text" id="fgArticulo" oninput="actualizarPlantillaFGTienda()">
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaFGTienda" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaFGTienda(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="seguroNo()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaFGTienda();
+}
+
+function actualizarPlantillaFGTienda(){
+  const articulo = document.getElementById("fgArticulo")?.value || "__________";
+  document.getElementById("plantillaFGTienda").value =
+`Buenos días,
+
+Cliente contacta porque ha adquirido un artículo de paquetería (${articulo}) que no es PAE.
+
+Se informa al cliente de las opciones disponibles para solicitar una reparación fuera de garantía.
+
+Tras recibir la información, el cliente indica que prefiere acudir a una de nuestras tiendas físicas con el artículo para gestionar la reparación.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaFGTienda(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaFGTienda").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+function fueraGarantiaPaqueteriaHub(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🚚 HUB Service Center</h2>
+        <div class="warning">
+          <h3>⚠ Importante</h3>
+          <p>Además del coste de la reparación se cobrará un importe adicional de <strong>9,99 €</strong> por la recogida del artículo en el domicilio.</p>
+          <p>Es obligatorio informar de ello al cliente antes de escalar el caso.</p>
+        </div>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> Solicitud de reparación fuera de garantía</p>
+          <p><strong>Cola:</strong> ES MM HUB Service Center</p>
+          <p><strong>Estado:</strong> Pendiente</p>
+        </div>
+        <label>Descripción de la solicitud</label><input type="text" id="hubDescripcion" oninput="actualizarPlantillaFGHub()">
+        <label>Fallo concreto del artículo</label><input type="text" id="hubFallo" oninput="actualizarPlantillaFGHub()">
+        <label>Marca y modelo</label><input type="text" id="hubModelo" oninput="actualizarPlantillaFGHub()">
+        <label>Nombre y apellidos</label><input type="text" id="hubNombre" oninput="actualizarPlantillaFGHub()">
+        <label>Teléfono</label><input type="text" id="hubTelefono" oninput="actualizarPlantillaFGHub()">
+        <label>Email</label><input type="text" id="hubEmail" oninput="actualizarPlantillaFGHub()">
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaFGHub" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaFGHub(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="seguroNo()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaFGHub();
+}
+
+function actualizarPlantillaFGHub(){
+  const descripcion = document.getElementById("hubDescripcion")?.value || "__________";
+  const fallo = document.getElementById("hubFallo")?.value || "__________";
+  const modelo = document.getElementById("hubModelo")?.value || "__________";
+  const nombre = document.getElementById("hubNombre")?.value || "__________";
+  const telefono = document.getElementById("hubTelefono")?.value || "__________";
+  const email = document.getElementById("hubEmail")?.value || "__________";
+  document.getElementById("plantillaFGHub").value =
+`Hola,
+
+Nos ha contactado un cliente solicitando una reparación de su producto fuera de garantía y que necesita vuestra ayuda porque:
+
+${descripcion}
+
+Adjuntamos los datos del cliente:
+
+Fallo concreto del artículo: ${fallo}
+
+Marca y modelo del artículo: ${modelo}
+
+Nombre y apellidos: ${nombre}
+
+Teléfono de contacto: ${telefono}
+
+Email: ${email}
+
+Rogamos contactar con el cliente.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaFGHub(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaFGHub").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+/* ================== SAT MARCAS ================== */
+const satMarcas = {
+  "aeg":{telefono:"912665682 / 902144145",horario:"L-V 09:00 a 18:00"},
+  "apelson":{telefono:"938521818 / 902410450",horario:"L-V 09:00 a 14:00"},
+  "aspes":{telefono:"960600034",horario:"L-V 09:00 a 14:00 y 16:00 a 19:00"},
+  "balay":{telefono:"976305712",horario:"24 horas - 7 días"},
+  "beko":{telefono:"932992581",horario:"L-V 09:00 a 20:00"},
+  "bosch":{telefono:"976305713",horario:"24 horas - 7 días"},
+  "candy":{telefono:"902100150",horario:"L-V 09:00 a 18:30"},
+  "cata":{telefono:"902410450",horario:"Consultar fabricante"},
+  "cointra":{telefono:"912176834",horario:"Consultar fabricante"},
+  "indesit":{telefono:"902203204",horario:"L-V 08:00 a 20:00"},
+  "fagor":{telefono:"911593032",horario:"L-S 09:00 a 18:00"},
+  "edesa":{telefono:"902305000 / 938521830",horario:"Consultar fabricante"},
+  "jocel":{telefono:"902099504",horario:"Consultar fabricante"},
+  "ariston":{telefono:"910602442",horario:"Consultar fabricante"},
+  "lg":{telefono:"963050500",horario:"Consultar fabricante"},
+  "liebherr":{telefono:"948297000",horario:"Consultar fabricante"},
+  "lynx":{telefono:"902351352",horario:"Consultar fabricante"},
+  "mepamsa":{telefono:"935653586",horario:"Consultar fabricante"},
+  "microsoft":{telefono:"902197198",horario:"Consultar fabricante"},
+  "miele":{telefono:"902398398",horario:"Consultar fabricante"},
+  "nodor":{telefono:"938521818",horario:"Consultar fabricante"},
+  "ok":{telefono:"800098482",horario:"contact@imtron.eu"},
+  "otsein":{telefono:"943914150",horario:"Consultar fabricante"},
+  "samsung":{telefono:"911750015",horario:"Consultar fabricante"},
+  "smeg":{telefono:"935650392",horario:"Consultar fabricante"},
+  "teka":{telefono:"902111211",horario:"Consultar fabricante"},
+  "whirlpool":{telefono:"932382355",horario:"Consultar fabricante"},
+  "zanussi":{telefono:"912665682",horario:"Consultar fabricante"}
+};
+
+function buscarSAT(){
+  const texto = document.getElementById("marcaSAT").value.toLowerCase().trim();
+  const resultado = document.getElementById("resultadoSAT");
+  if(!texto){ resultado.innerHTML = ""; return; }
+  let html = "";
+  Object.entries(satMarcas).forEach(([marca,datos])=>{
+    if(marca.includes(texto)){
+      html += `
+        <div class="info">
+          <h3>${marca.toUpperCase()}</h3>
+          <p><strong>Teléfono:</strong> ${datos.telefono}</p>
+          <p><strong>Horario:</strong> ${datos.horario}</p>
+        </div>`;
+    }
+  });
+  resultado.innerHTML = html || '<div class="warning">❌ No se encontraron resultados</div>';
+}
+
+function abrirBuscadorSAT(){
+  marcarActivo("sat");
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🔍 Buscar SAT de la marca</h2>
+        <label>Marca</label>
+        <input type="text" id="marcaSAT" placeholder="Ej: Samsung" oninput="buscarSAT()">
+        <div id="resultadoSAT"></div>
+        <button class="btn btn-blue" onclick="mostrarInicio()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+/* ================== GRAN CARGA FUERA DE GARANTÍA ================== */
+function fueraGarantiaTipoGranCarga(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="header">
+        <div>
+          <h2>🏠 Gran carga fuera de garantía</h2>
+          <div class="breadcrumb">Inicio › Reparaciones › Fuera de garantía › Gran carga</div>
+        </div>
+        <span class="badge badge-red">Fuera de garantía</span>
+      </div>
+      <div class="card">
+        <div class="info">
+          <h3>ℹ️ Información al cliente</h3>
+          <p>El cliente debe contactar directamente con el SAT de la marca.</p>
+          <p>También puede acudir a cualquier técnico reparador multimarca o al técnico de su elección.</p>
+          <p>Al haber finalizado la garantía del fabricante, no es obligatorio contactar con un servicio técnico concreto.</p>
+        </div>
+        <button class="btn btn-blue" onclick="abrirBuscadorSAT()">🔍 Buscar SAT</button>
+        <button class="btn btn-green" onclick="generarPlantillaGranCarga()">📝 Generar plantilla</button>
+        <button class="btn btn-red" onclick="seguroNo()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+function generarPlantillaGranCarga(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>📝 Plantilla Oracle</h2>
+        <div class="oracle">
+          <p><strong>Categoría:</strong> Solicitud de reparación fuera de garantía</p>
+          <p><strong>Cola:</strong> 1er Nivel</p>
+          <p><strong>Estado:</strong> Resuelto</p>
+        </div>
+        <label>Artículo</label>
+        <input type="text" id="gcArticulo" oninput="actualizarPlantillaGranCarga()">
+        <h3>Vista previa</h3>
+        <textarea id="plantillaGranCarga" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaGranCarga(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="fueraGarantiaTipoGranCarga()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaGranCarga();
+}
+
+function actualizarPlantillaGranCarga(){
+  const articulo = document.getElementById("gcArticulo")?.value || "__________";
+  document.getElementById("plantillaGranCarga").value =
+`Buenos días,
+
+Cliente se comunica para solicitar reparación de su artículo (${articulo}), pero se encuentra fuera de garantía ya que fue adquirido el ${fechaCompraGlobal}.
+
+Se informa al cliente que debe contactar directamente con el SAT de la marca correspondiente para solicitar asistencia.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaGranCarga(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaGranCarga").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+/* ================== RECLAMACIONES ================== */
+function iniciarReclamacionReparaciones(){
+  marcarActivo("inicio");
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🔧 Reclamación de reparaciones</h2>
+        <p>Seleccione el tipo de artículo:</p>
+        <button class="btn btn-green" onclick="reclamacionPaqueteria()">📦 Paquetería / TV / Bicicleta / Patinete</button>
+        <button class="btn btn-blue" onclick="reclamacionGranCarga()">🏠 Gran carga</button>
+        <button class="btn btn-red" onclick="mostrarInicio()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+function reclamacionPaqueteria(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>📦 Tipo de reclamación</h2>
+        <div class="warning">
+          <h3>⏰ Información importante</h3>
+          <p>Transferir a: <strong>ES MM Front Office Reparaciones</strong> (opción CC SPV)</p>
+          <p>Es obligatorio hablar con el compañero antes de transferir.</p>
+          <p>Horario: 09:00 - 18:00 (España)</p>
+          <p>No se realizan transferencias fines de semana ni festivos.</p>
+        </div>
+        <button class="btn btn-blue" onclick="crearReclamacion('Demora en recogida o entrega')">🚚 Demora en recogida o entrega</button>
+        <button class="btn btn-blue" onclick="crearReclamacion('Cambio o devolución autorizado por SAT')">🔄 Cambio o devolución autorizado por SAT</button>
+        <button class="btn btn-blue" onclick="crearReclamacion('Anulación orden de reparación')">❌ Anulación orden de reparación</button>
+        <button class="btn btn-blue" onclick="crearReclamacion('Promesa de reparación superior a 30 días laborables')">⏳ Reparación superior a 30 días</button>
+        <button class="btn btn-blue" onclick="crearReclamacion('Calidad de reparación')">🔧 Calidad de reparación</button>
+        <button class="btn btn-red" onclick="iniciarReclamacionReparaciones()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+function crearReclamacion(tipo){
+  reclamacionSeleccionada = tipo;
+  let categoria = "Reclamación reparación";
+  switch(tipo){
+    case "Demora en recogida o entrega": categoria="Demora en reparación"; break;
+    case "Cambio o devolución autorizado por SAT": categoria="Cambio o devolución SAT"; break;
+    case "Anulación orden de reparación": categoria="Anulación reparación"; break;
+    case "Promesa de reparación superior a 30 días laborables": categoria="Demora superior 30 días"; break;
+    case "Calidad de reparación": categoria="Calidad reparación"; break;
+  }
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🔧 Reclamación de reparación</h2>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> ${categoria}</p>
+          <p><strong>Cola:</strong> ES MM Front Office Reparaciones</p>
+          <p><strong>Estado:</strong> Pendiente</p>
+          <p><strong>Tienda:</strong> Online / Tienda</p>
+        </div>
+        <label>Orden de trabajo</label><input type="text" id="recOT" oninput="actualizarPlantillaReclamacion()">
+        <label>Nombre y apellidos</label><input type="text" id="recNombre" oninput="actualizarPlantillaReclamacion()">
+        <label>Teléfono</label><input type="text" id="recTelefono" oninput="actualizarPlantillaReclamacion()">
+        <label>Email</label><input type="text" id="recEmail" oninput="actualizarPlantillaReclamacion()">
+        <label>Detalle de la reclamación</label>
+        <textarea id="recDetalle" oninput="actualizarPlantillaReclamacion()"></textarea>
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaReclamacion" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaReclamacion(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="reclamacionPaqueteria()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaReclamacion();
+}
+
+function actualizarPlantillaReclamacion(){
+  const ot = document.getElementById("recOT")?.value || "__________";
+  const nombre = document.getElementById("recNombre")?.value || "__________";
+  const telefono = document.getElementById("recTelefono")?.value || "__________";
+  const email = document.getElementById("recEmail")?.value || "__________";
+  const detalle = document.getElementById("recDetalle")?.value || "__________";
+  document.getElementById("plantillaReclamacion").value =
+`Buenos días,
+
+Nos contacta un cliente para presentar una reclamación relacionada con una reparación.
+
+Tipo de reclamación:
+${reclamacionSeleccionada}
+
+Orden de trabajo:
+${ot}
+
+Datos del cliente:
+
+Nombre:
+${nombre}
+
+Teléfono:
+${telefono}
+
+Email:
+${email}
+
+Detalle facilitado por el cliente:
+
+${detalle}
+
+Solicitamos revisión y contacto con el cliente.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaReclamacion(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaReclamacion").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+function reclamacionGranCarga(){
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🏠 Reclamación Gran Carga</h2>
+        <div class="warning">
+          <h3>ℹ️ Gestión</h3>
+          <p>Crear incidencia en Oracle con el máximo de información posible.</p>
+          <p>Escalar a: <strong>ES MM Avisos SAT GC</strong></p>
+          <p>Estado: <strong>Pendiente</strong></p>
+        </div>
+        <button class="btn btn-blue" onclick="crearReclamacionGC('Demora en recogida o entrega')">🚚 Demora en recogida o entrega</button>
+        <button class="btn btn-blue" onclick="crearReclamacionGC('Cambio o devolución autorizado por SAT')">🔄 Cambio o devolución autorizado por SAT</button>
+        <button class="btn btn-blue" onclick="crearReclamacionGC('Anulación orden de reparación')">❌ Anulación orden de reparación</button>
+        <button class="btn btn-blue" onclick="crearReclamacionGC('Promesa de reparación superior a 30 días laborables')">⏳ Reparación superior a 30 días</button>
+        <button class="btn btn-blue" onclick="crearReclamacionGC('Calidad de reparación')">🔧 Calidad de reparación</button>
+        <button class="btn btn-red" onclick="iniciarReclamacionReparaciones()">⬅ Volver</button>
+      </div>
+    </div>`;
+}
+
+function crearReclamacionGC(tipo){
+  reclamacionGCSeleccionada = tipo;
+  document.getElementById("contenido").innerHTML = `
+    <div class="page-body">
+      <div class="card">
+        <h2>🏠 Reclamación Gran Carga</h2>
+        <div class="oracle">
+          <h3>🖥️ Oracle</h3>
+          <p><strong>Categoría:</strong> ${tipo}</p>
+          <p><strong>Cola:</strong> ES MM Avisos SAT GC</p>
+          <p><strong>Estado:</strong> Pendiente</p>
+          <p><strong>Tienda:</strong> Online / Tienda</p>
+        </div>
+        <label>Nombre y apellidos</label><input type="text" id="gcNombre" oninput="actualizarPlantillaGC()">
+        <label>Teléfono</label><input type="text" id="gcTelefono" oninput="actualizarPlantillaGC()">
+        <label>Email</label><input type="text" id="gcEmail" oninput="actualizarPlantillaGC()">
+        <label>Detalle de la reclamación</label>
+        <textarea id="gcDetalle" oninput="actualizarPlantillaGC()"></textarea>
+        <h3>📧 Vista previa</h3>
+        <textarea id="plantillaGC" readonly></textarea>
+        <button class="btn btn-green" onclick="copiarPlantillaGC(this)">📋 Copiar plantilla</button>
+        <button class="btn btn-blue" onclick="reclamacionGranCarga()">⬅ Volver</button>
+      </div>
+    </div>`;
+  actualizarPlantillaGC();
+}
+
+function actualizarPlantillaGC(){
+  const nombre = document.getElementById("gcNombre")?.value || "__________";
+  const telefono = document.getElementById("gcTelefono")?.value || "__________";
+  const email = document.getElementById("gcEmail")?.value || "__________";
+  const detalle = document.getElementById("gcDetalle")?.value || "__________";
+  document.getElementById("plantillaGC").value =
+`Buenos días,
+
+Nos contacta un cliente para presentar una reclamación relacionada con una reparación de Gran Carga.
+
+Tipo de reclamación:
+${reclamacionGCSeleccionada}
+
+Datos del cliente:
+
+Nombre:
+${nombre}
+
+Teléfono:
+${telefono}
+
+Email:
+${email}
+
+Detalle facilitado por el cliente:
+
+${detalle}
+
+Se escala a la cola ES MM Avisos SAT GC para revisión.
+
+Muchas gracias.`;
+}
+
+function copiarPlantillaGC(btn){
+  navigator.clipboard.writeText(document.getElementById("plantillaGC").value);
+  btn.innerHTML = "✅ Copiado";
+  setTimeout(() => { btn.innerHTML = "📋 Copiar plantilla"; }, 2000);
+}
+
+/* ================== INICIALIZACIÓN ================== */
+window.addEventListener("DOMContentLoaded", () => {
+  mostrarInicio();
+  if(location.hash === "#sat") abrirBuscadorSAT();
+});
+</script>
+</body>
+</html>
