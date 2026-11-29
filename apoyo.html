@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apoyo · Panel de Operaciones</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23DF0000'/%3E%3Ctext x='50' y='66' font-family='Montserrat,Arial,sans-serif' font-size='38' font-weight='900' fill='white' text-anchor='middle' letter-spacing='-2'%3EMA%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --mm-red:#DF0000;
+  --mm-red-dark:#B00000;
+  --mm-red-soft:#FFF0F0;
+  --mm-ink:#1A1A1A;
+  --mm-ink-soft:#3A3A3A;
+  --mm-gray:#6B6B6B;
+  --mm-gray-light:#9A9A9A;
+  --mm-line:#E6E8EC;
+  --mm-bg:#F7F8FA;
+  --radius:12px;
+  --radius-lg:16px;
+  --sidebar-w:280px;
+  --sidebar-w-collapsed:76px;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+  --shadow-md:0 4px 12px rgba(16,24,40,.08);
+  --shadow-lg:0 12px 32px rgba(16,24,40,.12);
+  --transition:.22s cubic-bezier(.4,0,.2,1);
+}
+
+body{
+  font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--mm-bg);color:var(--mm-ink);line-height:1.55;
+  -webkit-font-smoothing:antialiased;min-height:100vh;
+}
+a{color:inherit}
+button{font-family:inherit}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+  background:#fff;border-right:1px solid var(--mm-line);
+  display:flex;flex-direction:column;z-index:200;
+  transition:width var(--transition),transform var(--transition);
+  overflow:hidden;
+}
+.sidebar__brand{
+  display:flex;align-items:center;gap:12px;
+  padding:20px 20px 18px;border-bottom:1px solid var(--mm-line);flex-shrink:0;
+  text-decoration:none;
+}
+.sidebar__logo{
+  width:38px;height:38px;border-radius:10px;background:var(--mm-red);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;letter-spacing:-1px;flex-shrink:0;
+  box-shadow:0 4px 12px rgba(223,0,0,.28);
+}
+.sidebar__title{display:flex;flex-direction:column;min-width:0;transition:opacity var(--transition)}
+.sidebar__title strong{font-size:15px;font-weight:800;letter-spacing:-.3px;color:var(--mm-ink);white-space:nowrap}
+.sidebar__title span{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mm-gray-light);white-space:nowrap}
+.sidebar__nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.sidebar__label{
+  font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--mm-gray-light);padding:12px 12px 6px;white-space:nowrap;
+  transition:opacity var(--transition);
+}
+.sidebar__footer{
+  padding:14px 16px;border-top:1px solid var(--mm-line);
+  font-size:11px;font-weight:600;color:var(--mm-gray-light);
+  white-space:nowrap;transition:opacity var(--transition);flex-shrink:0;
+}
+.sidebar__footer strong{color:var(--mm-ink);font-weight:800;display:block;font-size:11.5px}
+.sidebar__collapse{
+  position:absolute;top:74px;right:-13px;width:26px;height:26px;border-radius:50%;
+  background:#fff;border:1px solid var(--mm-line);color:var(--mm-gray);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:var(--shadow-sm);z-index:2;
+  transition:background var(--transition),color var(--transition);
+}
+.sidebar__collapse:hover{background:var(--mm-red);color:#fff;border-color:var(--mm-red)}
+.sidebar__collapse svg{width:12px;height:12px;transition:transform var(--transition)}
+
+.app.is-collapsed .sidebar{width:var(--sidebar-w-collapsed)}
+.app.is-collapsed .sidebar__title,
+.app.is-collapsed .sidebar__label,
+.app.is-collapsed .sidebar__footer{opacity:0;pointer-events:none;width:0;overflow:hidden}
+.app.is-collapsed .sidebar__collapse svg{transform:rotate(180deg)}
+.app.is-collapsed .main{margin-left:var(--sidebar-w-collapsed)}
+
+/* MAIN */
+.main{flex:1;margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;transition:margin-left var(--transition);min-width:0}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;z-index:100;background:rgba(255,255,255,.88);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--mm-line);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px 28px;min-height:66px;
+}
+.topbar__left{display:flex;align-items:center;gap:14px;min-width:0}
+.topbar__hamburger{
+  display:none;width:38px;height:38px;border-radius:10px;
+  border:1px solid var(--mm-line);background:#fff;color:var(--mm-ink);
+  align-items:center;justify-content:center;cursor:pointer;
+}
+.topbar__hamburger:hover{background:var(--mm-red-soft);color:var(--mm-red);border-color:var(--mm-red)}
+.topbar__title{font-size:16px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__title span{color:var(--mm-red)}
+.topbar__right{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.topbar__date{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mm-gray);white-space:nowrap}
+.topbar__avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--mm-red),#8E0000);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:800;letter-spacing:-.3px;
+  box-shadow:0 4px 12px rgba(223,0,0,.25);
+}
+
+/* CONTENT */
+.content{flex:1;padding:28px;width:100%}
+.page-body{max-width:1180px;margin-inline:auto}
+
+/* CARD */
+.card{
+  background:#fff;border:1px solid var(--mm-line);border-radius:var(--radius-lg);
+  padding:24px 26px;box-shadow:var(--shadow-sm);margin-bottom:18px;
+}
+.card h2{font-size:clamp(18px,2vw,22px);font-weight:800;letter-spacing:-.5px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";width:5px;height:20px;border-radius:3px;background:var(--mm-red);flex-shrink:0}
+.card p{font-size:13.5px;color:var(--mm-ink-soft);line-height:1.65;margin-bottom:10px}
+.card p:last-child{margin-bottom:0}
+
+/* FOOTER */
+.site-footer{
+  padding:22px 28px;border-top:1px solid var(--mm-line);background:#fff;color:var(--mm-gray);
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;
+  font-size:12px;letter-spacing:.2px;
+}
+.site-footer strong{color:var(--mm-ink);font-weight:800}
+
+/* OVERLAY */
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(16,24,40,.45);
+  backdrop-filter:blur(2px);z-index:150;opacity:0;transition:opacity var(--transition);
+}
+.overlay.is-visible{display:block;opacity:1}
+
+/* SCROLL */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#cfd2d8;border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:#9ca3af}
+
+/* HERO */
+.dash__hero{
+  background:linear-gradient(120deg,#1A1A1A 0%,#2E0B0B 100%);
+  border-radius:var(--radius-lg);padding:30px 34px;color:#fff;
+  position:relative;overflow:hidden;box-shadow:var(--shadow-lg);margin-bottom:22px;
+}
+.dash__hero::before{
+  content:"";position:absolute;top:-80px;right:-60px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(223,0,0,.55) 0%,transparent 68%);pointer-events:none;
+}
+.dash__hero::after{
+  content:"";position:absolute;bottom:-100px;left:20%;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.05) 0%,transparent 70%);pointer-events:none;
+}
+.dash__hero-inner{
+  position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:28px;
+  justify-content:space-between;align-items:flex-end;
+}
+.dash__eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;
+  color:#FF8A8A;margin-bottom:14px;
+}
+.dash__eyebrow::before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:var(--mm-red);box-shadow:0 0 0 4px rgba(223,0,0,.25);
+}
+.dash__greeting{font-size:clamp(24px,3.2vw,34px);font-weight:800;letter-spacing:-1px;line-height:1.15;margin-bottom:10px}
+.dash__greeting .accent{color:#FF5252}
+.dash__sub{font-size:14px;color:rgba(255,255,255,.72);font-weight:500;max-width:60ch;line-height:1.6}
+.dash__clock{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right;flex-shrink:0}
+.dash__clock-time{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-1.2px;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+.dash__clock-date{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.55)}
+
+/* HUB DE MÓDULOS */
+.hub-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:16px;
+  margin-top:16px;
+}
+.hub-card{
+  display:flex;flex-direction:column;gap:8px;
+  background:#fff;border:1px solid var(--mm-line);border-radius:var(--radius);
+  padding:20px;text-decoration:none;color:var(--mm-ink);
+  box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  cursor:pointer;
+}
+.hub-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:var(--mm-red);transform:scaleX(0);transform-origin:left;
+  transition:transform .25s ease;
+}
+.hub-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:#FDE4E6}
+.hub-card:hover::before{transform:scaleX(1)}
+.hub-card__icon{font-size:26px;line-height:1}
+.hub-card__title{font-size:15px;font-weight:800;color:var(--mm-ink)}
+.hub-card__desc{font-size:12.5px;color:var(--mm-gray);line-height:1.5}
+.hub-card__arrow{margin-top:auto;align-self:flex-end;color:var(--mm-red);font-weight:800;font-size:18px;transition:transform .15s}
+.hub-card:hover .hub-card__arrow{transform:translateX(4px)}
+
+/* RESPONSIVE */
+@media (max-width:880px){
+  .sidebar{transform:translateX(-100%);width:var(--sidebar-w)}
+  .app.is-mobile-open .sidebar{transform:translateX(0);box-shadow:var(--shadow-lg)}
+  .app.is-mobile-open .overlay.is-visible{display:block;opacity:1}
+  .app.is-collapsed .sidebar{width:var(--sidebar-w)}
+  .app.is-collapsed .sidebar__title,
+  .app.is-collapsed .sidebar__label,
+  .app.is-collapsed .sidebar__footer{opacity:1;pointer-events:auto;width:auto}
+  .app.is-collapsed .main{margin-left:0}
+  .main{margin-left:0}
+  .topbar__hamburger{display:flex}
+  .topbar{padding:12px 16px}
+  .content{padding:18px}
+  .sidebar__collapse{display:none}
+}
+@media (max-width:720px){
+  .card{padding:18px 18px}
+  .site-footer{flex-direction:column;text-align:center;justify-content:center}
+  .dash__hero{padding:22px 20px}
+  .dash__hero-inner{align-items:flex-start;gap:20px}
+  .dash__clock{text-align:left;align-items:flex-start}
+  .dash__clock-time{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- SIDEBAR (sin módulos) -->
+  <aside class="sidebar" id="sidebar">
+    <a class="sidebar__brand" href="#/">
+      <div class="sidebar__logo">MA</div>
+      <div class="sidebar__title">
+        <strong>MediaMarkt</strong>
+        <span>Panel Operaciones</span>
+      </div>
+    </a>
+    <button type="button" class="sidebar__collapse" id="btnCollapse" aria-label="Colapsar menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+    <nav class="sidebar__nav">
+      <div class="sidebar__label">Apoyo</div>
+      <p style="padding:8px 12px 16px;font-size:12px;color:var(--mm-gray-light);line-height:1.5">
+        Desde aquí puedes acceder a todos los módulos del panel. Selecciona el que necesites en la pantalla principal.
+      </p>
+    </nav>
+
+    <div class="sidebar__footer">
+      <strong>Ledezma Enterprises</strong>
+      Portal interno · 2026
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar__left">
+        <button class="topbar__hamburger" id="hamburgerBtn" aria-label="Abrir menú">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <div class="topbar__title">Apoyo <span>· Panel de Operaciones</span></div>
+      </div>
+      <div class="topbar__right">
+        <div class="topbar__date" id="topbarDate"></div>
+        <div class="topbar__avatar">OP</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-body">
+
+        <!-- HERO -->
+        <section class="dash__hero">
+          <div class="dash__hero-inner">
+            <div>
+              <div class="dash__eyebrow">Panel de Operaciones</div>
+              <h1 class="dash__greeting">Bienvenido a <span class="accent">Apoyo</span></h1>
+              <p class="dash__sub">Accede a cualquiera de los módulos del panel desde un único punto. Elige el módulo que necesites gestionar.</p>
+            </div>
+            <div class="dash__clock">
+              <div class="dash__clock-time" id="clockTime">--:--:--</div>
+              <div class="dash__clock-date" id="clockDate">Cargando…</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HUB -->
+        <div class="card">
+          <h2>🧩 Módulos disponibles</h2>
+          <p style="color:var(--mm-gray);margin-bottom:16px">Selecciona el módulo al que quieres acceder.</p>
+          <div class="hub-grid">
+
+            <a class="hub-card" href="reparaciones.html">
+              <span class="hub-card__icon">🔧</span>
+              <span class="hub-card__title">Reparaciones</span>
+              <span class="hub-card__desc">Solicitud y reclamación de reparaciones, buscador SAT y flujos de garantía.</span>
+              <span class="hub-card__arrow">→</span>
+            </a>
+
+            <a class="hub-card" href="estado-pedido.html">
+              <span class="hub-card__icon">📦</span>
+              <span class="hub-card__title">Estado de Pedido</span>
+              <span class="hub-card__desc">Consulta y gestión del ciclo de vida del pedido en FOM (avanzar, cancelar, incidencias).</span>
+              <span class="hub-card__arrow">→</span>
+            </a>
+
+            <a class="hub-card" href="financiacion.html">
+              <span class="hub-card__icon">💳</span>
+              <span class="hub-card__title">Financiación</span>
+              <span class="hub-card__desc">Gestión de financiación en tienda y online, requisitos y contacto CAIXA BANK.</span>
+              <span class="hub-card__arrow">→</span>
+            </a>
+
+            <a class="hub-card" href="devoluciones.html">
+              <span class="hub-card__icon">🔄</span>
+              <span class="hub-card__title">Devoluciones</span>
+              <span class="hub-card__desc">Gestión de devoluciones de productos dentro y fuera de plazo.</span>
+              <span class="hub-card__arrow">→</span>
+            </a>
+
+            <a class="hub-card" href="golpeado.html">
+              <span class="hub-card__icon">💥</span>
+              <span class="hub-card__title">Golpeado</span>
+              <span class="hub-card__desc">Procedimiento para productos con daños visibles por golpe o manipulación.</span>
+              <span class="hub-card__arrow">→</span>
+            </a>
+
+            <a class="hub-card" href="cruzado.html">
+              <span class="hub-card__icon">🔀</span>
+              <span class="hub-card__title">Cruzado</span>
+              <span class="hub-card__desc">Gestión de pedidos cruzados o con incidencias de envío cruzado.</span>
+              <span class="hub-card__arrow">→</span>
+            </a>
+
+            <a class="hub-card" href="pedido-entregado.html">
+              <span class="hub-card__icon">📬</span>
+              <span class="hub-card__title">Pedido entregado — cliente dice que no</span>
+              <span class="hub-card__desc">Procedimiento cuando el transportista marca entrega pero el cliente niega haberla recibido.</span>
+              <span class="hub-card__arrow">→</span>
+            </a>
+ 
+            <a class="hub-card" href="marketplace.html">
+             <span class="hub-card__icon">🛒</span>
+             <span class="hub-card__title">Marketplace</span>
+             <span class="hub-card__desc">Gestión de pedidos, envíos, devoluciones, garantías y reclamaciones de vendedores externos.</span>
+             <span class="hub-card__arrow">→</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span><strong>Ledezma Enterprises</strong> · Apoyo</span>
+      <span>Portal interno · 2026</span>
+    </footer>
+  </div>
+
+  <div class="overlay" id="sidebarOverlay"></div>
+</div>
+
+<script>
+/* ================== UI ================== */
+const app = document.getElementById("app");
+const overlay = document.getElementById("sidebarOverlay");
+
+document.getElementById("btnCollapse").addEventListener("click", () => {
+  app.classList.toggle("is-collapsed");
+});
+document.getElementById("hamburgerBtn").addEventListener("click", () => {
+  app.classList.toggle("is-mobile-open");
+  overlay.classList.toggle("is-visible");
+});
+overlay.addEventListener("click", () => {
+  app.classList.remove("is-mobile-open");
+  overlay.classList.remove("is-visible");
+});
+
+/* ================== FECHA TOPBAR ================== */
+(function pintarFechaTopbar(){
+  const el = document.getElementById("topbarDate");
+  if(!el) return;
+  const d = new Date();
+  const dias = ["DOM","LUN","MAR","MIÉ","JUE","VIE","SÁB"];
+  const meses = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+  el.textContent = `${dias[d.getDay()]} ${d.getDate()} ${meses[d.getMonth()]}`;
+})();
+
+/* ================== RELOJ HERO ================== */
+(function iniciarRelojHero(){
+  const tick = () => {
+    const t = document.getElementById("clockTime");
+    const dEl = document.getElementById("clockDate");
+    if(!t || !dEl) return;
+    const d = new Date();
+    t.textContent =
+      String(d.getHours()).padStart(2,'0') + ":" +
+      String(d.getMinutes()).padStart(2,'0') + ":" +
+      String(d.getSeconds()).padStart(2,'0');
+    const dias = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+    const meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+    dEl.textContent = `${dias[d.getDay()]} · ${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()}`;
+  };
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
