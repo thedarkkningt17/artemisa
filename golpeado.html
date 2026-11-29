@@ -1057,7 +1057,7 @@ const topbarTitle = document.getElementById('topbarTitle');
 const topbarDate = document.getElementById('topbarDate');
 const hamburger = document.getElementById('hamburger');
 const overlay = document.getElementById('overlay');
-const collapseBtn = document.getElementById('collapseBtn');
+const collapseBtn = document.getElementById('btnCollapse');
 
 const titles = {
   danado: 'Producto <span>Dañado</span>',
@@ -1076,10 +1076,6 @@ function goTo(view) {
   if (window.innerWidth <= 880) app.classList.remove('is-mobile-open');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
-document.querySelectorAll('[data-nav]').forEach(el => {
-  el.addEventListener('click', () => goTo(el.dataset.nav));
-});
 
 function updateDate() {
   const now = new Date();
