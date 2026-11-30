@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedido entregado — cliente dice que no · MediaMarkt</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23DF0000'/%3E%3Ctext x='50' y='66' font-family='Montserrat,Arial,sans-serif' font-size='38' font-weight='900' fill='white' text-anchor='middle' letter-spacing='-2'%3EMA%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --mm-red:#DF0000;
+  --mm-red-dark:#B00000;
+  --mm-red-soft:#FFF0F0;
+  --mm-ink:#1A1A1A;
+  --mm-ink-soft:#3A3A3A;
+  --mm-gray:#6B6B6B;
+  --mm-gray-light:#9A9A9A;
+  --mm-line:#E6E8EC;
+  --mm-bg:#F7F8FA;
+  --radius:12px;
+  --radius-lg:16px;
+  --sidebar-w:280px;
+  --sidebar-w-collapsed:76px;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+  --shadow-md:0 4px 12px rgba(16,24,40,.08);
+  --shadow-lg:0 12px 32px rgba(16,24,40,.12);
+  --transition:.22s cubic-bezier(.4,0,.2,1);
+}
+
+body{
+  font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--mm-bg);color:var(--mm-ink);line-height:1.55;
+  -webkit-font-smoothing:antialiased;min-height:100vh;
+}
+a{color:inherit}
+button{font-family:inherit}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+  background:#fff;border-right:1px solid var(--mm-line);
+  display:flex;flex-direction:column;z-index:200;
+  transition:width var(--transition),transform var(--transition);overflow:hidden;
+}
+.sidebar__brand{display:flex;align-items:center;gap:12px;padding:20px 20px 18px;border-bottom:1px solid var(--mm-line);flex-shrink:0;text-decoration:none}
+.sidebar__logo{width:38px;height:38px;border-radius:10px;background:var(--mm-red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;letter-spacing:-1px;flex-shrink:0;box-shadow:0 4px 12px rgba(223,0,0,.28)}
+.sidebar__title{display:flex;flex-direction:column;min-width:0;transition:opacity var(--transition)}
+.sidebar__title strong{font-size:15px;font-weight:800;letter-spacing:-.3px;color:var(--mm-ink);white-space:nowrap}
+.sidebar__title span{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mm-gray-light);white-space:nowrap}
+.sidebar__nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.sidebar__label{font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--mm-gray-light);padding:12px 12px 6px;white-space:nowrap;transition:opacity var(--transition)}
+.sidebar__link{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--mm-ink-soft);cursor:pointer;text-decoration:none;transition:background var(--transition),color var(--transition);white-space:nowrap;position:relative;border:none;background:transparent;text-align:left;width:100%}
+.sidebar__link:hover{background:#F2F3F5;color:var(--mm-ink)}
+.sidebar__link.is-active{background:var(--mm-red-soft);color:var(--mm-red);font-weight:800}
+.sidebar__link.is-active::before{content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:4px;height:22px;border-radius:0 3px 3px 0;background:var(--mm-red)}
+.sidebar__icon{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.sidebar__icon svg{width:19px;height:19px}
+.sidebar__text{flex:1;overflow:hidden;text-overflow:ellipsis;transition:opacity var(--transition)}
+.sidebar__badge{font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 7px;border-radius:999px;background:var(--mm-red);color:#fff;flex-shrink:0}
+.sidebar__footer{padding:14px 16px;border-top:1px solid var(--mm-line);font-size:11px;font-weight:600;color:var(--mm-gray-light);white-space:nowrap;transition:opacity var(--transition);flex-shrink:0}
+.sidebar__footer strong{color:var(--mm-ink);font-weight:800;display:block;font-size:11.5px}
+.sidebar__collapse{position:absolute;top:74px;right:-13px;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--mm-line);color:var(--mm-gray);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-sm);z-index:2;transition:background var(--transition),color var(--transition)}
+.sidebar__collapse:hover{background:var(--mm-red);color:#fff;border-color:var(--mm-red)}
+.sidebar__collapse svg{width:12px;height:12px;transition:transform var(--transition)}
+.app.is-collapsed .sidebar{width:var(--sidebar-w-collapsed)}
+.app.is-collapsed .sidebar__title,.app.is-collapsed .sidebar__label,.app.is-collapsed .sidebar__text,.app.is-collapsed .sidebar__badge,.app.is-collapsed .sidebar__footer{opacity:0;pointer-events:none;width:0;overflow:hidden}
+.app.is-collapsed .sidebar__link{justify-content:center;padding:12px}
+.app.is-collapsed .sidebar__link.is-active::before{left:-8px}
+.app.is-collapsed .sidebar__collapse svg{transform:rotate(180deg)}
+.app.is-collapsed .main{margin-left:var(--sidebar-w-collapsed)}
+
+/* MAIN */
+.main{flex:1;margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;transition:margin-left var(--transition);min-width:0}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--mm-line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;min-height:66px}
+.topbar__left{display:flex;align-items:center;gap:14px;min-width:0}
+.topbar__hamburger{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--mm-line);background:#fff;color:var(--mm-ink);align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition),color var(--transition)}
+.topbar__hamburger:hover{background:var(--mm-red-soft);color:var(--mm-red);border-color:var(--mm-red)}
+.topbar__title{font-size:16px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__title span{color:var(--mm-red)}
+.topbar__right{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.topbar__date{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mm-gray);white-space:nowrap}
+.topbar__avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--mm-red),#8E0000);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;letter-spacing:-.3px;box-shadow:0 4px 12px rgba(223,0,0,.25)}
+
+/* CONTENT */
+.content{flex:1;padding:28px;width:100%}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;max-width:1180px;margin-inline:auto}
+.page-head__title{font-size:clamp(20px,2.4vw,26px);font-weight:800;letter-spacing:-.6px;color:var(--mm-ink);display:flex;align-items:center;gap:12px}
+.page-head__title::before{content:"";width:5px;height:26px;border-radius:3px;background:var(--mm-red)}
+.page-head__sub{font-size:13px;color:var(--mm-gray);font-weight:500;margin-top:6px;max-width:70ch}
+.page-body{max-width:1180px;margin-inline:auto}
+
+/* PESTAÑAS */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 auto 22px;max-width:1180px;background:#fff;border:1px solid var(--mm-line);border-radius:12px;padding:6px;box-shadow:var(--shadow-sm)}
+.tabs__btn{flex:1;min-width:180px;border:none;background:transparent;color:var(--mm-ink-soft);padding:12px 16px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:800;letter-spacing:.2px;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background var(--transition),color var(--transition),transform .15s}
+.tabs__btn:hover{background:#F2F3F5;color:var(--mm-ink)}
+.tabs__btn.is-active{background:var(--mm-red);color:#fff;box-shadow:0 4px 12px rgba(223,0,0,.25)}
+.tabs__btn svg{flex-shrink:0}
+.tab-panel{display:none}
+.tab-panel.is-visible{display:block;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--mm-line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:22px 24px;margin-bottom:22px}
+.card__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.card__title{font-size:14px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+.card__title::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--mm-red)}
+.card__sub{font-size:12.5px;color:var(--mm-gray);font-weight:500;margin-top:4px}
+
+/* TABLAS */
+.table-wrap{width:100%;overflow-x:auto}
+table.data{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;border:1px solid var(--mm-line);border-radius:10px;overflow:hidden}
+table.data th{background:#1A1A1A;color:#fff;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:11px 13px;text-align:left;white-space:nowrap}
+table.data td{padding:11px 13px;border-top:1px solid var(--mm-line);color:var(--mm-ink-soft);background:#fff;vertical-align:top;line-height:1.55}
+table.data tr:nth-child(even) td{background:#F7F8FA}
+table.data tr:first-child td{border-top:none}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;margin-top:6px}
+.form-field{display:flex;flex-direction:column;gap:5px}
+.form-field label{font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--mm-gray)}
+.form-field input{font-family:inherit;font-size:13.5px;padding:9px 13px;border:1px solid var(--mm-line);border-radius:9px;outline:none;transition:border-color var(--transition),box-shadow var(--transition);background:#fff;color:var(--mm-ink);width:100%}
+.form-field input:focus{border-color:var(--mm-red);box-shadow:0 0 0 3px rgba(223,0,0,.1)}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.form-status{font-size:11.5px;font-weight:700;color:#006B34;min-height:1em}
+
+/* MAILBAR (reducido) */
+.mailbar{background:#F0F6FF;border:1px solid #BFDBF7;border-left:4px solid #004B99;border-radius:10px;padding:13px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.mailbar__label{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#004B99;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.mailbar__link{display:inline-flex;align-items:center;gap:8px;background:#004B99;color:#fff;border-radius:9px;padding:8px 14px;font-size:12.5px;font-weight:800;text-decoration:none;cursor:pointer;flex-shrink:0;transition:background var(--transition),transform .15s}
+.mailbar__link:hover{background:#003366;transform:translateY(-1px)}
+.mailbar__link svg{flex-shrink:0}
+
+/* ORACLE BAR */
+.oraclebar{background:#FFF6F6;border:1px solid #FAD4D4;border-left:4px solid var(--mm-red);border-radius:10px;padding:13px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.oraclebar__title{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mm-red);display:flex;align-items:center;gap:7px;flex-shrink:0}
+.oraclebar__items{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:0}
+.oraclechip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #FAD4D4;border-radius:999px;padding:5px 13px;font-size:12px;font-weight:700;color:var(--mm-ink);max-width:100%}
+.oraclechip__label{font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--mm-red)}
+.oraclechip__value{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:var(--mm-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* PLANTILLAS */
+.template{background:#fff;border:1px solid var(--mm-line);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.template:last-child{margin-bottom:0}
+.template__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#F7F8FA;border-bottom:1px solid var(--mm-line)}
+.template__title{font-size:14px;font-weight:800;letter-spacing:-.2px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.template__hint{font-size:11.5px;color:var(--mm-gray);font-weight:500;margin-top:2px}
+.template__actions{display:flex;gap:8px;flex-wrap:wrap}
+.template__body{padding:16px 18px;white-space:pre-wrap;font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px;line-height:1.7;color:var(--mm-ink-soft);background:#fff;margin:0}
+
+.badge{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.badge--internal{background:#1A1A1A;color:#fff}
+.badge--client{background:#4A90D9;color:#fff}
+.badge--carrier{background:#E08700;color:#fff}
+.badge--alert{background:var(--mm-red);color:#fff}
+
+/* BOTONES */
+.btn{font-family:inherit;font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:9px;border:1px solid var(--mm-line);background:#fff;color:var(--mm-ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background var(--transition),border-color var(--transition),color var(--transition),transform .15s;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--mm-red);color:var(--mm-red)}
+.btn--primary{background:var(--mm-red);color:#fff;border-color:var(--mm-red)}
+.btn--primary:hover{background:var(--mm-red-dark);color:#fff;border-color:var(--mm-red-dark);transform:translateY(-1px)}
+.btn--dark{background:#1A1A1A;color:#fff;border-color:#1A1A1A}
+.btn--dark:hover{background:#000;color:#fff;border-color:#000}
+.btn--small{font-size:11.5px;padding:6px 11px}
+.btn.is-copied{background:#00A650;border-color:#00A650;color:#fff}
+.btn--pdf{background:#004B99;color:#fff;border-color:#004B99}
+.btn--pdf:hover{background:#003366;color:#fff;border-color:#003366}
+
+/* ACORDEÓN */
+.section{border:1px solid var(--mm-line);border-radius:var(--radius-lg);background:#fff;margin-bottom:22px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.section__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;background:linear-gradient(135deg,#1A1A1A,#2E0B0B);color:#fff;cursor:pointer;user-select:none}
+.section__head:hover{background:linear-gradient(135deg,#222,#3A0F0F)}
+.section__head h2{font-size:15px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
+.section__num{width:26px;height:26px;border-radius:8px;background:var(--mm-red);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;flex-shrink:0}
+.section__toggle{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.section__toggle svg{transition:transform var(--transition)}
+.section.is-open .section__toggle svg{transform:rotate(180deg)}
+.section__body{display:none;padding:22px}
+.section.is-open .section__body{display:block}
+.section__desc{font-size:12.5px;color:var(--mm-gray);margin-bottom:16px;line-height:1.6}
+
+/* NOTAS */
+.note{background:#FFF6E5;border:1px solid #F7D9A8;border-left:4px solid #E08700;border-radius:10px;padding:13px 16px;margin:0 0 16px;font-size:12.5px;color:var(--mm-ink-soft);line-height:1.6}
+.note strong{color:var(--mm-ink)}
+
+/* FOOTER */
+.site-footer{padding:22px 28px;border-top:1px solid var(--mm-line);background:#fff;color:var(--mm-gray);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.2px}
+.site-footer strong{color:var(--mm-ink);font-weight:800}
+
+/* OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(16,24,40,.45);backdrop-filter:blur(2px);z-index:150;opacity:0;transition:opacity var(--transition)}
+.overlay.is-visible{display:block;opacity:1}
+
+/* RESPONSIVE */
+@media (max-width:1024px){.form-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:880px){
+  .sidebar{transform:translateX(-100%);width:var(--sidebar-w)}
+  .app.is-mobile-open .sidebar{transform:translateX(0);box-shadow:var(--shadow-lg)}
+  .app.is-mobile-open .overlay.is-visible{display:block;opacity:1}
+  .app.is-collapsed .sidebar{width:var(--sidebar-w)}
+  .app.is-collapsed .sidebar__title,.app.is-collapsed .sidebar__label,.app.is-collapsed .sidebar__text,.app.is-collapsed .sidebar__badge,.app.is-collapsed .sidebar__footer{opacity:1;pointer-events:auto;width:auto}
+  .app.is-collapsed .sidebar__link{justify-content:flex-start;padding:11px 12px}
+  .app.is-collapsed .sidebar__link.is-active::before{left:-12px}
+  .app.is-collapsed .main{margin-left:0}
+  .main{margin-left:0}
+  .topbar__hamburger{display:flex}
+  .topbar{padding:12px 16px}
+  .content{padding:18px}
+  .sidebar__collapse{display:none}
+}
+@media (max-width:720px){
+  .form-grid{grid-template-columns:1fr}
+  .section__body{padding:16px}
+  .card{padding:18px 16px}
+  .site-footer{flex-direction:column;text-align:center;justify-content:center}
+  .page-head{flex-direction:column;align-items:flex-start}
+  .template__head{flex-direction:column;align-items:flex-start}
+  .mailbar,.oraclebar{flex-direction:column;align-items:flex-start}
+  .oraclechip{width:100%}
+  .tabs__btn{min-width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <aside class="sidebar" id="sidebar">
+    <a class="sidebar__brand" href="apoyo.html">
+      <div class="sidebar__logo">MA</div>
+      <div class="sidebar__title"><strong>MediaMarkt</strong><span>Panel Operaciones</span></div>
+    </a>
+    <button type="button" class="sidebar__collapse" id="btnCollapse" aria-label="Colapsar menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <nav class="sidebar__nav">
+      <div class="sidebar__label">Módulos</div>
+
+      <a class="sidebar__link" href="reparaciones.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span>
+        <span class="sidebar__text">Reparaciones</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="estado-pedido.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4z"/></svg></span>
+        <span class="sidebar__text">Estado de Pedido</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="marketplace.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg></span>
+        <span class="sidebar__text">Marketplace</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="financiacion.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></span>
+        <span class="sidebar__text">Financiación</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="golpeado.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm0 5.5 7.5 13.5h-15L12 7.5zM11 10v5h2v-5h-2zm0 6v2h2v-2h-2z"/></svg></span>
+        <span class="sidebar__text">Producto Dañado</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="devoluciones.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg></span>
+        <span class="sidebar__text">Devoluciones</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="cruzado.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg></span>
+        <span class="sidebar__text">Cruzado</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link is-active" href="pedido-entregado.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+        <span class="sidebar__text">Pedido entregado — cliente dice que no</span>
+      </a>
+
+      <div class="sidebar__label">Herramientas</div>
+
+      <a class="sidebar__link" href="reparaciones.html#sat">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></span>
+        <span class="sidebar__text">Buscar SAT</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="apoyo.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg></span>
+        <span class="sidebar__text">Apoyo</span><span class="sidebar__badge">↗</span>
+      </a>
+    </nav>
+    <div class="sidebar__footer"><strong>Ledezma Enterprises</strong>Portal interno · 2026</div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar__left">
+        <button type="button" class="topbar__hamburger" id="hamburger" aria-label="Abrir menú">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="topbar__title">Pedido entregado <span>· cliente dice que no</span></div>
+      </div>
+      <div class="topbar__right">
+        <span class="topbar__date" id="topbarDate"></span>
+        <div class="topbar__avatar">MM</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-head__title">Pedido entregado — cliente dice que no</h1>
+          <p class="page-head__sub">Gestión de casos donde el pedido figura como entregado, pero el cliente indica no haberlo recibido.</p>
+        </div>
+      </div>
+
+      <div class="page-body">
+
+        <div class="tabs" id="mainTabs">
+          <button class="tabs__btn is-active" data-tab="tab-resumen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            Tabla resumen
+          </button>
+          <button class="tabs__btn" data-tab="tab-online">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            Pedidos Online
+          </button>
+          <button class="tabs__btn" data-tab="tab-tienda">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-4h16l1 4"/><path d="M3 9v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9"/><path d="M9 22V12h6v10"/></svg>
+            Tienda Física / SFS
+          </button>
+        </div>
+
+        <!-- TABLA RESUMEN -->
+        <div class="tab-panel is-visible" id="tab-resumen">
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <div class="card__title">Tabla resumen de gestión</div>
+                <div class="card__sub">Referencia rápida para la gestión en Oracle.</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data">
+                <thead>
+                  <tr><th>Tipo de pedido</th><th>Gestión</th><th>Categoría</th><th>Cola</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Online 1887 HD</td><td>Solicitud albarán</td><td>Pedido entregado cliente dice que no</td><td>ES MM TRANSPORTE CLIENTE</td><td>Pendiente</td></tr>
+                  <tr><td>Dropshipment</td><td>Solicitud albarán</td><td>Pedido entregado cliente dice que no</td><td>ES MM TRANSPORTE CLIENTE</td><td>Pendiente</td></tr>
+                  <tr><td>Urban Hub</td><td>Solicitud albarán</td><td>Pedido entregado cliente dice que no</td><td>ES MM TRANSPORTE CLIENTE</td><td>Pendiente</td></tr>
+                  <tr><td>Ship From Store</td><td>Escalado a tienda</td><td>Pedido entregado cliente dice que no</td><td>ES MM STORE</td><td>Pendiente</td></tr>
+                  <tr><td>Facturado por tienda física</td><td>Escalado a tienda</td><td>Pedido entregado cliente dice que no</td><td>ES MM STORE</td><td>Pendiente</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PEDIDOS ONLINE -->
+        <div class="tab-panel" id="tab-online">
+
+          <div class="oraclebar">
+            <span class="oraclebar__title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+              Gestión en Oracle
+            </span>
+            <div class="oraclebar__items">
+              <span class="oraclechip"><span class="oraclechip__label">Categoría</span><span class="oraclechip__value">Pedido entregado cliente dice que no</span></span>
+              <span class="oraclechip"><span class="oraclechip__label">Cola</span><span class="oraclechip__value">ES MM TRANSPORTE CLIENTE</span></span>
+              <span class="oraclechip"><span class="oraclechip__label">Estado</span><span class="oraclechip__value">Pendiente</span></span>
+              <a class="oraclechip" href="https://assets.ctfassets.net/osyynfyvlyjc/7eKSJ9piFmYYxrZp90rRDc/68ae83741a3f1820fa8b0ce8b007e2c0/Declaraci_n_Jurada_Mediamarkt_1.pdf" target="_blank" rel="noopener" style="text-decoration:none;cursor:pointer">
+                <span class="oraclechip__label">Declaración</span>
+                <span class="oraclechip__value" style="color:#004B99">📄 Descargar PDF</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="card" data-form="online">
+            <div class="card__head">
+              <div>
+                <div class="card__title">Datos del cliente / pedido</div>
+                <div class="card__sub">Se insertan automáticamente en todas las plantillas de esta pestaña.</div>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-field"><label for="on-pedido">N.º de pedido</label><input type="text" id="on-pedido" data-key="pedido" placeholder="Ej. 123456789"></div>
+              <div class="form-field"><label for="on-nombre">Nombre y apellidos</label><input type="text" id="on-nombre" data-key="nombre" placeholder="Ej. Ana Pérez López"></div>
+              <div class="form-field"><label for="on-dni">DNI</label><input type="text" id="on-dni" data-key="dni" placeholder="Ej. 12345678A"></div>
+              <div class="form-field"><label for="on-telefono">Teléfono</label><input type="text" id="on-telefono" data-key="telefono" placeholder="Ej. 600123456"></div>
+              <div class="form-field"><label for="on-email">Correo electrónico</label><input type="text" id="on-email" data-key="email" placeholder="Ej. ana@email.com"></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="button" data-clear="online">Borrar datos</button>
+              <span class="form-status" data-status="online"></span>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 1 -->
+          <div class="section is-open" id="sec-on-1">
+            <div class="section__head" data-toggle="sec-on-1">
+              <h2><span class="section__num">1</span> Nota privada online</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">Primer contacto. Se registra que el cliente indica no haber recibido el pedido y se solicita al transportista el albarán y las coordenadas de entrega.</p>
+              <div class="template">
+                <div class="template__head">
+                  <div>
+                    <div class="template__title">Nota privada online <span class="badge badge--internal">Nota interna</span></div>
+                    <div class="template__hint">Primer contacto. Registro de la reclamación y solicitud al transportista.</div>
+                  </div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-on1" data-scope="online">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-on1">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-on1">Hola,
+
+Nos ha contactado un cliente en relación con un pedido online cuya entrega figura como completada, sin embargo, el cliente indica no haber recibido el artículo.
+
+Procedemos a solicitar al transportista el albarán y las coordenadas de entrega para validar la reclamación y dar respuesta al cliente.
+
+Adjuntamos datos del cliente:
+
+• N.º de pedido: {{pedido}}
+• Nombre y Apellidos: {{nombre}}
+• DNI: {{dni}}
+• Teléfono de contacto: {{telefono}}
+• Email: {{email}}
+
+Muchas gracias.</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 2 -->
+          <div class="section" id="sec-on-2">
+            <div class="section__head" data-toggle="sec-on-2">
+              <h2><span class="section__num">2</span> Solicitud de albarán al transportista</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">Email al Carrier solicitando albarán y coordenadas de entrega para poder responder a la reclamación del cliente.</p>
+
+              <div class="mailbar">
+                <span class="mailbar__label">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg>
+                  Acceso al Carrier
+                </span>
+                <a class="mailbar__link" href="https://thedarkkningt17.github.io/artemisa/datosdeaccesoweb.html" target="_blank" rel="noopener">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                  Datos de acceso web
+                </a>
+              </div>
+
+              <div class="template">
+                <div class="template__head">
+                  <div>
+                    <div class="template__title">Solicitud de albarán <span class="badge badge--carrier">Carrier</span></div>
+                    <div class="template__hint">Se envía al transportista para que remita albarán y coordenadas.</div>
+                  </div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-on2" data-scope="online">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-on2">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-on2">Hola,
+
+El cliente titular del pedido {{pedido}}, indica no haberlo recibido a pesar de que la entrega aparece como confirmada.
+
+Necesitamos que nos hagáis llegar en la máxima brevedad posible, albarán y coordenadas de entrega, para poder responder a la reclamación del cliente.
+
+Gracias y un saludo.</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 3 -->
+          <div class="section" id="sec-on-3">
+            <div class="section__head" data-toggle="sec-on-3">
+              <h2><span class="section__num">3</span> Solicitud de declaración jurada</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">Email al cliente para solicitar la declaración jurada firmada, necesaria para continuar con la reclamación.</p>
+              <div class="template">
+                <div class="template__head">
+                  <div>
+                    <div class="template__title">Solicitud de declaración jurada <span class="badge badge--client">Cliente</span></div>
+                    <div class="template__hint">Se envía al cliente junto con el documento de declaración jurada.</div>
+                  </div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-on3" data-scope="online">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-on3">Copiar</button>
+                    <a class="btn btn--small btn--pdf" href="https://assets.ctfassets.net/osyynfyvlyjc/7eKSJ9piFmYYxrZp90rRDc/68ae83741a3f1820fa8b0ce8b007e2c0/Declaraci_n_Jurada_Mediamarkt_1.pdf" target="_blank" rel="noopener">
+                      📄 Descargar declaración jurada
+                    </a>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-on3">Hola $contacts.name.first:
+
+Te informamos que hemos procedido a solicitar a la empresa de transporte el justificante de la entrega de tu pedido.
+
+Así mismo, para poder darte una solución lo antes posible necesitamos, por favor, que nos envíes contestando a este mismo correo electrónico este documento de declaración jurada debidamente cumplimentado y firmado. (Puede ser en fotografía).
+
+📄 Descargar declaración jurada:
+https://assets.ctfassets.net/osyynfyvlyjc/7eKSJ9piFmYYxrZp90rRDc/68ae83741a3f1820fa8b0ce8b007e2c0/Declaraci_n_Jurada_Mediamarkt_1.pdf
+
+Ante cualquier consulta, puedes volver a ponerte en contacto con nosotros respondiendo a este mismo correo.
+
+Gracias $contacts.name.first por confiar en MediaMarkt.</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 4 -->
+          <div class="section" id="sec-on-4">
+            <div class="section__head" data-toggle="sec-on-4">
+              <h2><span class="section__num">4</span> Envío de albarán al cliente</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">Email al cliente adjuntando el albarán remitido por el transportista.</p>
+              <div class="template">
+                <div class="template__head">
+                  <div>
+                    <div class="template__title">Envío de albarán <span class="badge badge--client">Cliente</span></div>
+                    <div class="template__hint">Se envía al cliente con el justificante de entrega adjunto.</div>
+                  </div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-on4" data-scope="online">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-on4">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-on4">Hola $contacts.name.first:
+
+Te adjuntamos el justificante de entrega que nos ha remitido la empresa de transporte, donde puedes comprobar que el pedido ha sido entregado correctamente.
+
+Ante cualquier consulta, puedes volver a ponerte en contacto con nosotros respondiendo a este mismo correo.
+
+Gracias $contacts.name.first por confiar en MediaMarkt.</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 5 -->
+          <div class="section" id="sec-on-5">
+            <div class="section__head" data-toggle="sec-on-5">
+              <h2><span class="section__num">5</span> Envío de albarán + declaración jurada</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">Email al cliente con el albarán y la solicitud de declaración jurada en caso de que no reconozca la firma.</p>
+              <div class="template">
+                <div class="template__head">
+                  <div>
+                    <div class="template__title">Albarán + declaración jurada <span class="badge badge--client">Cliente</span></div>
+                    <div class="template__hint">Se envía al cliente si no reconoce la firma del albarán.</div>
+                  </div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-on5" data-scope="online">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-on5">Copiar</button>
+                    <a class="btn btn--small btn--pdf" href="https://assets.ctfassets.net/osyynfyvlyjc/7eKSJ9piFmYYxrZp90rRDc/68ae83741a3f1820fa8b0ce8b007e2c0/Declaraci_n_Jurada_Mediamarkt_1.pdf" target="_blank" rel="noopener">
+                      📄 Descargar declaración jurada
+                    </a>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-on5">Hola $contacts.name.first:
+
+Te adjuntamos el justificante de entrega que nos ha remitido la empresa de transporte, donde puedes comprobar que el pedido ha sido entregado correctamente.
+
+En caso de que no reconozcas la firma o los datos del albarán y sigas adelante con tu reclamación y en base a poder darte una solución lo antes posible necesitamos, por favor, que nos envíes contestando a este mismo correo electrónico este documento de declaración jurada debidamente cumplimentado y firmado. (Puede ser en fotografía).
+
+📄 Descargar declaración jurada:
+https://assets.ctfassets.net/osyynfyvlyjc/7eKSJ9piFmYYxrZp90rRDc/68ae83741a3f1820fa8b0ce8b007e2c0/Declaraci_n_Jurada_Mediamarkt_1.pdf
+
+Ante cualquier consulta, puedes volver a ponerte en contacto con nosotros respondiendo a este mismo correo.
+
+Gracias $contacts.name.first por confiar en MediaMarkt.</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 6 -->
+          <div class="section" id="sec-on-6">
+            <div class="section__head" data-toggle="sec-on-6">
+              <h2><span class="section__num">6</span> Seguimiento cliente</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">Nota privada cuando el cliente vuelve a contactar y seguimos a la espera del albarán del transportista.</p>
+
+              <div class="mailbar">
+                <span class="mailbar__label">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg>
+                  Acceso al Carrier
+                </span>
+                <a class="mailbar__link" href="https://thedarkkningt17.github.io/artemisa/datosdeaccesoweb.html" target="_blank" rel="noopener">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                  Datos de acceso web
+                </a>
+              </div>
+
+              <div class="template">
+                <div class="template__head">
+                  <div>
+                    <div class="template__title">Seguimiento cliente <span class="badge badge--internal">Nota interna</span></div>
+                    <div class="template__hint">Registro de nuevo contacto del cliente a la espera del albarán.</div>
+                  </div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-on6" data-scope="online">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-on6">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-on6">Hola,
+
+Nos vuelve a contactar el cliente en relación con un pedido que figura como entregado, indicando nuevamente que no ha recibido el artículo.
+
+Actualmente nos encontramos a la espera de recibir por parte de la empresa de transporte el albarán y las coordenadas de entrega para continuar con la validación del caso.
+
+Adjuntamos datos del cliente:
+
+• N.º de pedido: {{pedido}}
+• Nombre y Apellidos: {{nombre}}
+• DNI: {{dni}}
+• Teléfono de contacto: {{telefono}}
+• Email: {{email}}
+
+Muchas gracias.</pre>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TIENDA FÍSICA / SFS -->
+        <div class="tab-panel" id="tab-tienda">
+
+          <div class="note">
+            <strong>IMPORTANTE</strong><br>
+            Si el pedido corresponde a <em>Ship From Store</em> o ha sido <em>facturado por una tienda física</em>:
+            <ul style="margin:8px 0 0 18px;padding:0">
+              <li>No se envían plantillas al cliente.</li>
+              <li>No se solicita albarán al transportista.</li>
+              <li>No se solicita declaración jurada.</li>
+              <li>El caso debe ser remitido a la tienda de origen.</li>
+            </ul>
+          </div>
+
+          <div class="oraclebar">
+            <span class="oraclebar__title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+              Gestión en Oracle
+            </span>
+            <div class="oraclebar__items">
+              <span class="oraclechip"><span class="oraclechip__label">Categoría</span><span class="oraclechip__value">Pedido entregado cliente dice que no</span></span>
+              <span class="oraclechip"><span class="oraclechip__label">Cola</span><span class="oraclechip__value">ES MM STORE</span></span>
+              <span class="oraclechip"><span class="oraclechip__label">Estado</span><span class="oraclechip__value">Pendiente</span></span>
+            </div>
+          </div>
+
+          <div class="card" data-form="tienda">
+            <div class="card__head">
+              <div>
+                <div class="card__title">Datos del cliente / pedido</div>
+                <div class="card__sub">Se insertan automáticamente en las notas privadas de esta pestaña.</div>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-field"><label for="ti-pedido">N.º de pedido / ticket</label><input type="text" id="ti-pedido" data-key="pedido" placeholder="Ej. 123456789"></div>
+              <div class="form-field"><label for="ti-nombre">Nombre y apellidos</label><input type="text" id="ti-nombre" data-key="nombre" placeholder="Ej. Ana Pérez López"></div>
+              <div class="form-field"><label for="ti-dni">DNI</label><input type="text" id="ti-dni" data-key="dni" placeholder="Ej. 12345678A"></div>
+              <div class="form-field"><label for="ti-telefono">Teléfono</label><input type="text" id="ti-telefono" data-key="telefono" placeholder="Ej. 600123456"></div>
+              <div class="form-field"><label for="ti-email">Correo electrónico</label><input type="text" id="ti-email" data-key="email" placeholder="Ej. ana@email.com"></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="button" data-clear="tienda">Borrar datos</button>
+              <span class="form-status" data-status="tienda"></span>
+            </div>
+          </div>
+
+          <div class="section is-open" id="sec-ti-1">
+            <div class="section__head" data-toggle="sec-ti-1">
+              <h2><span class="section__num">1</span> Nota privada tienda</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">Escalado del caso a la tienda de origen para que lo revise y contacte con el cliente.</p>
+              <div class="template">
+                <div class="template__head">
+                  <div>
+                    <div class="template__title">Nota privada tienda <span class="badge badge--internal">Nota interna</span></div>
+                    <div class="template__hint">Se envía a la tienda de origen para que revise el caso.</div>
+                  </div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-ti1" data-scope="tienda">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-ti1">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-ti1">Hola,
+
+Nos ha contactado un cliente indicando que no ha recibido un pedido que figura como entregado.
+
+Al tratarse de un pedido gestionado por tienda física / Ship From Store, procedemos a escalar el caso para que pueda ser revisado directamente por la tienda de origen.
+
+Adjuntamos datos del cliente:
+
+• N.º de pedido / ticket: {{pedido}}
+• Nombre y Apellidos: {{nombre}}
+• DNI: {{dni}}
+• Teléfono de contacto: {{telefono}}
+• Email: {{email}}
+
+Rogamos revisar el caso y contactar con el cliente.
+
+Muchas gracias.</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="section" id="sec-ti-2">
+            <div class="section__head" data-toggle="sec-ti-2">
+              <h2><span class="section__num">2</span> Seguimiento tienda</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">Nota privada cuando el cliente vuelve a contactar y el caso sigue en revisión por la tienda.</p>
+              <div class="template">
+                <div class="template__head">
+                  <div>
+                    <div class="template__title">Seguimiento tienda <span class="badge badge--internal">Nota interna</span></div>
+                    <div class="template__hint">Registro de nuevo contacto del cliente mientras la tienda revisa el caso.</div>
+                  </div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-ti2" data-scope="tienda">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-ti2">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-ti2">Hola,
+
+Nos vuelve a contactar el cliente en relación con un pedido que figura como entregado y que se encuentra actualmente en revisión por parte de la tienda de origen.
+
+El cliente solicita información sobre el estado de su reclamación, ya que continúa indicando que no ha recibido el artículo.
+
+Adjuntamos datos del cliente:
+
+• N.º de pedido / ticket: {{pedido}}
+• Nombre y Apellidos: {{nombre}}
+• DNI: {{dni}}
+• Teléfono de contacto: {{telefono}}
+• Email: {{email}}
+
+Rogamos revisar nuevamente el caso y contactar con el cliente.
+
+Muchas gracias.</pre>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>Diseñado por <strong>Ledezma Enterprises</strong></span>
+      <span>Portal interno <strong>MediaMarkt</strong> · 2026</span>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+/* ================== UI ================== */
+const app = document.getElementById('app');
+const overlay = document.getElementById('overlay');
+const hamburger = document.getElementById('hamburger');
+const btnCollapse = document.getElementById('btnCollapse');
+
+btnCollapse.addEventListener('click', () => app.classList.toggle('is-collapsed'));
+hamburger.addEventListener('click', () => app.classList.toggle('is-mobile-open'));
+overlay.addEventListener('click', () => app.classList.remove('is-mobile-open'));
+
+(function pintarFecha(){
+  const el = document.getElementById('topbarDate');
+  if(!el) return;
+  const now = new Date();
+  const txt = now.toLocaleDateString('es-ES',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  el.textContent = txt.charAt(0).toUpperCase() + txt.slice(1);
+})();
+
+document.getElementById('mainTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tabs__btn');
+  if (!btn) return;
+  document.querySelectorAll('#mainTabs .tabs__btn').forEach(b => b.classList.remove('is-active'));
+  btn.classList.add('is-active');
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('is-visible'));
+  const target = document.getElementById(btn.dataset.tab);
+  if (target) target.classList.add('is-visible');
+});
+
+document.querySelectorAll('[data-toggle]').forEach(head => {
+  head.addEventListener('click', () => {
+    const sec = document.getElementById(head.dataset.toggle);
+    if (sec) sec.classList.toggle('is-open');
+  });
+});
+
+/* ================== FORMULARIOS ================== */
+const forms = document.querySelectorAll('[data-form]');
+
+function getScopeData(scope){
+  const form = document.querySelector(`[data-form="${scope}"]`);
+  const data = {};
+  if(!form) return data;
+  form.querySelectorAll('input[data-key]').forEach(input => {
+    data[input.dataset.key] = input.value.trim();
+  });
+  return data;
+}
+function loadScopeData(scope){
+  const form = document.querySelector(`[data-form="${scope}"]`);
+  if(!form) return;
+  form.querySelectorAll('input[data-key]').forEach(input => {
+    const stored = localStorage.getItem(`mm_pe_${scope}_${input.dataset.key}`);
+    if(stored !== null) input.value = stored;
+  });
+}
+function bindScopeForm(scope){
+  const form = document.querySelector(`[data-form="${scope}"]`);
+  if(!form) return;
+  const status = document.querySelector(`[data-status="${scope}"]`);
+  form.querySelectorAll('input[data-key]').forEach(input => {
+    input.addEventListener('input', () => {
+      localStorage.setItem(`mm_pe_${scope}_${input.dataset.key}`, input.value);
+      if(status){
+        status.textContent = 'Datos guardados';
+        clearTimeout(input._t);
+        input._t = setTimeout(() => { status.textContent = ''; }, 1200);
+      }
+    });
+  });
+  const clearBtn = document.querySelector(`[data-clear="${scope}"]`);
+  if(clearBtn){
+    clearBtn.addEventListener('click', () => {
+      form.querySelectorAll('input[data-key]').forEach(input => {
+        input.value = '';
+        localStorage.removeItem(`mm_pe_${scope}_${input.dataset.key}`);
+      });
+      if(status){
+        status.textContent = 'Datos borrados';
+        setTimeout(() => { status.textContent = ''; }, 1500);
+      }
+    });
+  }
+}
+forms.forEach(f => { const s = f.dataset.form; loadScopeData(s); bindScopeForm(s); });
+
+/* ================== COPIAR ================== */
+function fillTemplate(text, data){
+  return text.replace(/\{\{(\w+)\}\}/g, (m, k) => (data[k] !== undefined && data[k] !== '' ? data[k] : m));
+}
+async function copyText(text, btn, originalLabel){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(err){
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }
+  if(btn){
+    btn.textContent = '¡Copiado!';
+    btn.classList.add('is-copied');
+    setTimeout(() => { btn.textContent = originalLabel; btn.classList.remove('is-copied'); }, 1600);
+  }
+}
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  const original = btn.textContent;
+  btn.addEventListener('click', () => {
+    const text = document.getElementById(btn.dataset.copy).innerText;
+    copyText(text, btn, original);
+  });
+});
+document.querySelectorAll('[data-fill]').forEach(btn => {
+  const original = btn.textContent;
+  btn.addEventListener('click', () => {
+    const scope = btn.dataset.scope;
+    const raw = document.getElementById(btn.dataset.fill).innerText;
+    const filled = fillTemplate(raw, getScopeData(scope));
+    copyText(filled, btn, original);
+  });
+});
+</script>
+</body>
+</html>
