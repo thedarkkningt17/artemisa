@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instalaciones · MediaMarkt</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23DF0000'/%3E%3Ctext x='50' y='66' font-family='Montserrat,Arial,sans-serif' font-size='38' font-weight='900' fill='white' text-anchor='middle' letter-spacing='-2'%3EMA%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --mm-red:#DF0000;
+  --mm-red-dark:#B00000;
+  --mm-red-soft:#FFF0F0;
+  --mm-ink:#1A1A1A;
+  --mm-ink-soft:#3A3A3A;
+  --mm-gray:#6B6B6B;
+  --mm-gray-light:#9A9A9A;
+  --mm-line:#E6E8EC;
+  --mm-bg:#F7F8FA;
+  --radius:12px;
+  --radius-lg:16px;
+  --sidebar-w:280px;
+  --sidebar-w-collapsed:76px;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+  --shadow-md:0 4px 12px rgba(16,24,40,.08);
+  --shadow-lg:0 12px 32px rgba(16,24,40,.12);
+  --transition:.22s cubic-bezier(.4,0,.2,1);
+}
+
+body{
+  font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--mm-bg);color:var(--mm-ink);line-height:1.55;
+  -webkit-font-smoothing:antialiased;min-height:100vh;
+}
+a{color:inherit}
+button{font-family:inherit}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);
+  background:#fff;border-right:1px solid var(--mm-line);
+  display:flex;flex-direction:column;z-index:200;
+  transition:width var(--transition),transform var(--transition);overflow:hidden;
+}
+.sidebar__brand{display:flex;align-items:center;gap:12px;padding:20px 20px 18px;border-bottom:1px solid var(--mm-line);flex-shrink:0;text-decoration:none}
+.sidebar__logo{width:38px;height:38px;border-radius:10px;background:var(--mm-red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;letter-spacing:-1px;flex-shrink:0;box-shadow:0 4px 12px rgba(223,0,0,.28)}
+.sidebar__title{display:flex;flex-direction:column;min-width:0;transition:opacity var(--transition)}
+.sidebar__title strong{font-size:15px;font-weight:800;letter-spacing:-.3px;color:var(--mm-ink);white-space:nowrap}
+.sidebar__title span{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mm-gray-light);white-space:nowrap}
+.sidebar__nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.sidebar__label{font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--mm-gray-light);padding:12px 12px 6px;white-space:nowrap;transition:opacity var(--transition)}
+.sidebar__link{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--mm-ink-soft);cursor:pointer;text-decoration:none;transition:background var(--transition),color var(--transition);white-space:nowrap;position:relative;border:none;background:transparent;text-align:left;width:100%}
+.sidebar__link:hover{background:#F2F3F5;color:var(--mm-ink)}
+.sidebar__link.is-active{background:var(--mm-red-soft);color:var(--mm-red);font-weight:800}
+.sidebar__link.is-active::before{content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:4px;height:22px;border-radius:0 3px 3px 0;background:var(--mm-red)}
+.sidebar__icon{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.sidebar__icon svg{width:19px;height:19px}
+.sidebar__text{flex:1;overflow:hidden;text-overflow:ellipsis;transition:opacity var(--transition)}
+.sidebar__badge{font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 7px;border-radius:999px;background:var(--mm-red);color:#fff;flex-shrink:0}
+.sidebar__footer{padding:14px 16px;border-top:1px solid var(--mm-line);font-size:11px;font-weight:600;color:var(--mm-gray-light);white-space:nowrap;transition:opacity var(--transition);flex-shrink:0}
+.sidebar__footer strong{color:var(--mm-ink);font-weight:800;display:block;font-size:11.5px}
+.sidebar__collapse{position:absolute;top:74px;right:-13px;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--mm-line);color:var(--mm-gray);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-sm);z-index:2;transition:background var(--transition),color var(--transition)}
+.sidebar__collapse:hover{background:var(--mm-red);color:#fff;border-color:var(--mm-red)}
+.sidebar__collapse svg{width:12px;height:12px;transition:transform var(--transition)}
+.app.is-collapsed .sidebar{width:var(--sidebar-w-collapsed)}
+.app.is-collapsed .sidebar__title,.app.is-collapsed .sidebar__label,.app.is-collapsed .sidebar__text,.app.is-collapsed .sidebar__badge,.app.is-collapsed .sidebar__footer{opacity:0;pointer-events:none;width:0;overflow:hidden}
+.app.is-collapsed .sidebar__link{justify-content:center;padding:12px}
+.app.is-collapsed .sidebar__link.is-active::before{left:-8px}
+.app.is-collapsed .sidebar__collapse svg{transform:rotate(180deg)}
+.app.is-collapsed .main{margin-left:var(--sidebar-w-collapsed)}
+
+/* MAIN */
+.main{flex:1;margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;transition:margin-left var(--transition);min-width:0}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--mm-line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;min-height:66px}
+.topbar__left{display:flex;align-items:center;gap:14px;min-width:0}
+.topbar__hamburger{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--mm-line);background:#fff;color:var(--mm-ink);align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition),color var(--transition)}
+.topbar__hamburger:hover{background:var(--mm-red-soft);color:var(--mm-red);border-color:var(--mm-red)}
+.topbar__title{font-size:16px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__title span{color:var(--mm-red)}
+.topbar__right{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.topbar__date{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mm-gray);white-space:nowrap}
+.topbar__avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--mm-red),#8E0000);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;letter-spacing:-.3px;box-shadow:0 4px 12px rgba(223,0,0,.25)}
+
+/* CONTENT */
+.content{flex:1;padding:28px;width:100%}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;max-width:1180px;margin-inline:auto}
+.page-head__title{font-size:clamp(20px,2.4vw,26px);font-weight:800;letter-spacing:-.6px;color:var(--mm-ink);display:flex;align-items:center;gap:12px}
+.page-head__title::before{content:"";width:5px;height:26px;border-radius:3px;background:var(--mm-red)}
+.page-head__sub{font-size:13px;color:var(--mm-gray);font-weight:500;margin-top:6px;max-width:70ch}
+.page-body{max-width:1180px;margin-inline:auto}
+
+/* BARRA RÁPIDA DE CONTACTOS */
+.contactbar{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  background:#F0F6FF;border:1px solid #BFDBF7;border-left:4px solid #004B99;
+  border-radius:10px;padding:13px 16px;margin:0 0 22px;
+}
+.contactbar__label{
+  font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  color:#004B99;display:flex;align-items:center;gap:7px;flex-shrink:0;
+}
+.contactbar__items{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:0}
+.contactbar__chip{
+  display:inline-flex;align-items:center;gap:8px;
+  background:#fff;border:1px solid #BFDBF7;border-radius:999px;
+  padding:5px 6px 5px 13px;font-size:12px;font-weight:600;color:#004B99;
+}
+.contactbar__chip-text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.contactbar__copy{
+  border:none;background:#004B99;color:#fff;border-radius:999px;
+  padding:4px 10px;font-size:10.5px;font-weight:800;letter-spacing:.4px;
+  cursor:pointer;transition:background var(--transition),transform .15s;flex-shrink:0;
+}
+.contactbar__copy:hover{background:#003366;transform:translateY(-1px)}
+.contactbar__copy.is-copied{background:#00A650}
+
+/* PESTAÑAS */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 auto 22px;max-width:1180px;background:#fff;border:1px solid var(--mm-line);border-radius:12px;padding:6px;box-shadow:var(--shadow-sm)}
+.tabs__btn{flex:1;min-width:180px;border:none;background:transparent;color:var(--mm-ink-soft);padding:12px 16px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:800;letter-spacing:.2px;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background var(--transition),color var(--transition),transform .15s}
+.tabs__btn:hover{background:#F2F3F5;color:var(--mm-ink)}
+.tabs__btn.is-active{background:var(--mm-red);color:#fff;box-shadow:0 4px 12px rgba(223,0,0,.25)}
+.tabs__btn svg{flex-shrink:0}
+.tab-panel{display:none}
+.tab-panel.is-visible{display:block;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--mm-line);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:22px 24px;margin-bottom:22px}
+.card__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.card__title{font-size:14px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+.card__title::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--mm-red)}
+.card__sub{font-size:12.5px;color:var(--mm-gray);font-weight:500;margin-top:4px}
+
+/* TABLAS */
+.table-wrap{width:100%;overflow-x:auto}
+table.data{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;border:1px solid var(--mm-line);border-radius:10px;overflow:hidden}
+table.data th{background:#1A1A1A;color:#fff;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:11px 13px;text-align:left;white-space:nowrap}
+table.data td{padding:11px 13px;border-top:1px solid var(--mm-line);color:var(--mm-ink-soft);background:#fff;vertical-align:top;line-height:1.55}
+table.data tr:nth-child(even) td{background:#F7F8FA}
+table.data tr:first-child td{border-top:none}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;margin-top:6px}
+.form-field{display:flex;flex-direction:column;gap:5px}
+.form-field label{font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--mm-gray)}
+.form-field input,.form-field select{font-family:inherit;font-size:13.5px;padding:9px 13px;border:1px solid var(--mm-line);border-radius:9px;outline:none;transition:border-color var(--transition),box-shadow var(--transition);background:#fff;color:var(--mm-ink);width:100%}
+.form-field input:focus,.form-field select:focus{border-color:var(--mm-red);box-shadow:0 0 0 3px rgba(223,0,0,.1)}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.form-status{font-size:11.5px;font-weight:700;color:#006B34;min-height:1em}
+
+/* MAILBAR */
+.mailbar{background:#F0F6FF;border:1px solid #BFDBF7;border-left:4px solid #004B99;border-radius:10px;padding:13px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.mailbar__label{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#004B99;display:flex;align-items:center;gap:7px;flex-shrink:0}
+.mailbar__items{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:0}
+.mailchip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #BFDBF7;border-radius:999px;padding:5px 6px 5px 13px;font-size:12px;font-weight:600;color:#004B99;max-width:100%}
+.mailchip__text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mailchip__copy{border:none;background:#004B99;color:#fff;border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;letter-spacing:.4px;cursor:pointer;transition:background var(--transition),transform .15s;flex-shrink:0}
+.mailchip__copy:hover{background:#003366;transform:translateY(-1px)}
+.mailchip__copy.is-copied{background:#00A650}
+.mailbar__btn{border:1px solid #004B99;background:#fff;color:#004B99;border-radius:9px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;transition:background var(--transition),color var(--transition)}
+.mailbar__btn:hover{background:#004B99;color:#fff}
+.mailbar__btn.is-copied{background:#00A650;border-color:#00A650;color:#fff}
+.mailbar__link{display:inline-flex;align-items:center;gap:8px;background:#004B99;color:#fff;border-radius:9px;padding:8px 14px;font-size:12.5px;font-weight:800;text-decoration:none;cursor:pointer;flex-shrink:0;transition:background var(--transition),transform .15s}
+.mailbar__link:hover{background:#003366;transform:translateY(-1px)}
+.mailbar__link svg{flex-shrink:0}
+
+/* ORACLE BAR */
+.oraclebar{background:#FFF6F6;border:1px solid #FAD4D4;border-left:4px solid var(--mm-red);border-radius:10px;padding:13px 16px;margin:0 0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.oraclebar__title{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mm-red);display:flex;align-items:center;gap:7px;flex-shrink:0}
+.oraclebar__items{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1;min-width:0}
+.oraclechip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #FAD4D4;border-radius:999px;padding:5px 13px;font-size:12px;font-weight:700;color:var(--mm-ink);max-width:100%}
+.oraclechip__label{font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--mm-red)}
+.oraclechip__value{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:var(--mm-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* PLANTILLAS */
+.template{background:#fff;border:1px solid var(--mm-line);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.template:last-child{margin-bottom:0}
+.template__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#F7F8FA;border-bottom:1px solid var(--mm-line)}
+.template__title{font-size:14px;font-weight:800;letter-spacing:-.2px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.template__hint{font-size:11.5px;color:var(--mm-gray);font-weight:500;margin-top:2px}
+.template__actions{display:flex;gap:8px;flex-wrap:wrap}
+.template__body{padding:16px 18px;white-space:pre-wrap;font-family:'Montserrat',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px;line-height:1.7;color:var(--mm-ink-soft);background:#fff;margin:0}
+
+.badge{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.badge--internal{background:#1A1A1A;color:#fff}
+.badge--client{background:#4A90D9;color:#fff}
+.badge--carrier{background:#E08700;color:#fff}
+.badge--alert{background:var(--mm-red);color:#fff}
+
+/* BOTONES */
+.btn{font-family:inherit;font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:9px;border:1px solid var(--mm-line);background:#fff;color:var(--mm-ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background var(--transition),border-color var(--transition),color var(--transition),transform .15s;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--mm-red);color:var(--mm-red)}
+.btn--primary{background:var(--mm-red);color:#fff;border-color:var(--mm-red)}
+.btn--primary:hover{background:var(--mm-red-dark);color:#fff;border-color:var(--mm-red-dark);transform:translateY(-1px)}
+.btn--dark{background:#1A1A1A;color:#fff;border-color:#1A1A1A}
+.btn--dark:hover{background:#000;color:#fff;border-color:#000}
+.btn--small{font-size:11.5px;padding:6px 11px}
+.btn.is-copied{background:#00A650;border-color:#00A650;color:#fff}
+.btn--pdf{background:#004B99;color:#fff;border-color:#004B99}
+.btn--pdf:hover{background:#003366;color:#fff;border-color:#003366}
+
+/* ACORDEÓN */
+.section{border:1px solid var(--mm-line);border-radius:var(--radius-lg);background:#fff;margin-bottom:22px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.section__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;background:linear-gradient(135deg,#1A1A1A,#2E0B0B);color:#fff;cursor:pointer;user-select:none}
+.section__head:hover{background:linear-gradient(135deg,#222,#3A0F0F)}
+.section__head h2{font-size:15px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
+.section__num{width:26px;height:26px;border-radius:8px;background:var(--mm-red);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;flex-shrink:0}
+.section__toggle{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.section__toggle svg{transition:transform var(--transition)}
+.section.is-open .section__toggle svg{transform:rotate(180deg)}
+.section__body{display:none;padding:22px}
+.section.is-open .section__body{display:block}
+.section__desc{font-size:12.5px;color:var(--mm-gray);margin-bottom:16px;line-height:1.6}
+
+/* SUB-BLOQUES A/B */
+.subblock{background:#F7F8FA;border:1px solid var(--mm-line);border-left:4px solid var(--mm-red);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.subblock__title{font-size:13.5px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;color:var(--mm-ink)}
+.subblock__tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--mm-red);color:#fff}
+.subblock--alt{border-left-color:#004B99}
+.subblock--alt .subblock__tag{background:#004B99}
+.subblock ol,.subblock ul{margin:8px 0 0 20px;font-size:13px;line-height:1.6;color:var(--mm-ink-soft)}
+.subblock ol li,.subblock ul li{margin-bottom:5px}
+
+/* NOTAS */
+.note{background:#FFF6E5;border:1px solid #F7D9A8;border-left:4px solid #E08700;border-radius:10px;padding:13px 16px;margin:0 0 16px;font-size:12.5px;color:var(--mm-ink-soft);line-height:1.6}
+.note strong{color:var(--mm-ink)}
+.note--info{background:#F0F6FF;border-color:#BFDBF7;border-left-color:#004B99;color:#0b3a75}
+.note--info strong{color:#004B99}
+
+/* FOOTER */
+.site-footer{padding:22px 28px;border-top:1px solid var(--mm-line);background:#fff;color:var(--mm-gray);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.2px}
+.site-footer strong{color:var(--mm-ink);font-weight:800}
+
+/* OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(16,24,40,.45);backdrop-filter:blur(2px);z-index:150;opacity:0;transition:opacity var(--transition)}
+.overlay.is-visible{display:block;opacity:1}
+
+/* RESPONSIVE */
+@media (max-width:1024px){.form-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:880px){
+  .sidebar{transform:translateX(-100%);width:var(--sidebar-w)}
+  .app.is-mobile-open .sidebar{transform:translateX(0);box-shadow:var(--shadow-lg)}
+  .app.is-mobile-open .overlay.is-visible{display:block;opacity:1}
+  .app.is-collapsed .sidebar{width:var(--sidebar-w)}
+  .app.is-collapsed .sidebar__title,.app.is-collapsed .sidebar__label,.app.is-collapsed .sidebar__text,.app.is-collapsed .sidebar__badge,.app.is-collapsed .sidebar__footer{opacity:1;pointer-events:auto;width:auto}
+  .app.is-collapsed .sidebar__link{justify-content:flex-start;padding:11px 12px}
+  .app.is-collapsed .sidebar__link.is-active::before{left:-12px}
+  .app.is-collapsed .main{margin-left:0}
+  .main{margin-left:0}
+  .topbar__hamburger{display:flex}
+  .topbar{padding:12px 16px}
+  .content{padding:18px}
+  .sidebar__collapse{display:none}
+}
+@media (max-width:720px){
+  .form-grid{grid-template-columns:1fr}
+  .section__body{padding:16px}
+  .card{padding:18px 16px}
+  .site-footer{flex-direction:column;text-align:center;justify-content:center}
+  .page-head{flex-direction:column;align-items:flex-start}
+  .template__head{flex-direction:column;align-items:flex-start}
+  .mailbar,.oraclebar,.contactbar{flex-direction:column;align-items:flex-start}
+  .mailchip,.oraclechip,.contactbar__chip{width:100%}
+  .tabs__btn{min-width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a class="sidebar__brand" href="apoyo.html">
+      <div class="sidebar__logo">MA</div>
+      <div class="sidebar__title"><strong>MediaMarkt</strong><span>Panel Operaciones</span></div>
+    </a>
+    <button type="button" class="sidebar__collapse" id="btnCollapse" aria-label="Colapsar menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <nav class="sidebar__nav">
+      <div class="sidebar__label">Módulos</div>
+
+      <a class="sidebar__link" href="reparaciones.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span>
+        <span class="sidebar__text">Reparaciones</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="estado-pedido.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4z"/></svg></span>
+        <span class="sidebar__text">Estado de Pedido</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="marketplace.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2z"/></svg></span>
+        <span class="sidebar__text">Marketplace</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="financiacion.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></span>
+        <span class="sidebar__text">Financiación</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="golpeado.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm0 5.5 7.5 13.5h-15L12 7.5zM11 10v5h2v-5h-2zm0 6v2h2v-2h-2z"/></svg></span>
+        <span class="sidebar__text">Producto Dañado</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="cruzado.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg></span>
+        <span class="sidebar__text">Cruzado</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="pedido-entregado.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>
+        <span class="sidebar__text">Pedido entregado — cliente dice que no</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link is-active" href="instalaciones.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+        <span class="sidebar__text">Instalaciones</span>
+      </a>
+
+      <div class="sidebar__label">Herramientas</div>
+
+      <a class="sidebar__link" href="reparaciones.html#sat">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></span>
+        <span class="sidebar__text">Buscar SAT</span><span class="sidebar__badge">↗</span>
+      </a>
+
+      <a class="sidebar__link" href="apoyo.html">
+        <span class="sidebar__icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg></span>
+        <span class="sidebar__text">Apoyo</span><span class="sidebar__badge">↗</span>
+      </a>
+    </nav>
+    <div class="sidebar__footer"><strong>Ledezma Enterprises</strong>Portal interno · 2026</div>
+  </aside>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="main">
+
+    <header class="topbar">
+      <div class="topbar__left">
+        <button type="button" class="topbar__hamburger" id="hamburger" aria-label="Abrir menú">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="topbar__title">Instalaciones <span>· MediaMarkt</span></div>
+      </div>
+      <div class="topbar__right">
+        <span class="topbar__date" id="topbarDate"></span>
+        <div class="topbar__avatar">MM</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-head__title">Instalaciones</h1>
+          <p class="page-head__sub">Procedimiento oficial V12 (Octubre 2026) · Contact Center · Arion</p>
+        </div>
+      </div>
+
+      <div class="page-body">
+
+        <!-- BARRA RÁPIDA DE CONTACTOS -->
+        <div class="contactbar">
+          <span class="contactbar__label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Contactos rápidos
+          </span>
+          <div class="contactbar__items">
+            <span class="contactbar__chip">
+              <span class="contactbar__chip-text">ruizdeloizaga@mediamarkt.es</span>
+              <button type="button" class="contactbar__copy" data-copy-mail="ruizdeloizaga@mediamarkt.es">Copiar</button>
+            </span>
+            <span class="contactbar__chip">
+              <span class="contactbar__chip-text">911 082 605 · Opción 2 (Arion)</span>
+              <button type="button" class="contactbar__copy" data-copy-mail="911082605">Copiar</button>
+            </span>
+          </div>
+        </div>
+
+        <!-- PESTAÑAS -->
+        <div class="tabs" id="mainTabs">
+          <button class="tabs__btn is-active" data-tab="tab-resumen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            Resumen y ámbito
+          </button>
+          <button class="tabs__btn" data-tab="tab-incidencias">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            Gestión de incidencias
+          </button>
+          <button class="tabs__btn" data-tab="tab-devoluciones">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+            Anexo devoluciones
+          </button>
+        </div>
+
+        <!-- =====================================================
+             PESTAÑA 1: RESUMEN Y ÁMBITO
+             ===================================================== -->
+        <div class="tab-panel is-visible" id="tab-resumen">
+
+          <!-- Ámbito de aplicación -->
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <div class="card__title">📌 Ámbito de aplicación</div>
+                <div class="card__sub">Antes de gestionar, verifica que el caso entra en este procedimiento.</div>
+              </div>
+            </div>
+            <div class="note note--info">
+              <strong>Aplica a incidencias de instalaciones gestionadas por Arion:</strong>
+              <ul style="margin:8px 0 0 18px;padding:0">
+                <li>Todos los pedidos comprados en la web (HD, SFS y PU/SDPU).</li>
+                <li>Pedidos de tienda física gestionados con Arion.</li>
+              </ul>
+            </div>
+            <div class="note">
+              <strong>⚠️ No aplica (derivar según corresponda):</strong>
+              <ul style="margin:8px 0 0 18px;padding:0">
+                <li><strong>Instalación BSP:</strong> aplicar la operativa BSP correspondiente.</li>
+                <li><strong>Empresa local:</strong> derivar a la cola <strong>ES MM Store</strong> con la etiqueta de la tienda.</li>
+                <li><strong>Pedido tienda física (WWS):</strong> revisar primero en Arion si la instalación está gestionada por Arion.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Plazos de referencia -->
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <div class="card__title">⏱️ Plazos de referencia</div>
+                <div class="card__sub">Ten en cuenta estos plazos al informar al cliente.</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data">
+                <thead><tr><th>Hito</th><th>Plazo / Condición</th></tr></thead>
+                <tbody>
+                  <tr><td>Primera llamada Arion</td><td>24 h desde la creación del pedido.</td></tr>
+                  <tr><td>Segunda llamada Arion</td><td>48 h desde la creación del pedido.</td></tr>
+                  <tr><td>Si el cliente no tiene el pedido</td><td>Arion facilita teléfono/mail para que el cliente avise cuando lo tenga. Arion seguirá llamando.</td></tr>
+                  <tr><td>Plazo de instalación</td><td><strong>7 a 9 días</strong> desde la entrega del producto (puede variar por demanda/estacionalidad).</td></tr>
+                  <tr><td>Fecha concreta solicitada por el cliente</td><td>Arion agenda en la fecha pedida si se respetan los plazos anteriores.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tabla resumen de casos -->
+          <div class="card">
+            <div class="card__head">
+              <div>
+                <div class="card__title">📋 Tabla resumen de casos</div>
+                <div class="card__sub">Referencia rápida para la gestión en Oracle.</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data">
+                <thead>
+                  <tr><th>Caso</th><th>Gestión</th><th>Cola</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Cliente sin fecha instalación (entrega &lt; 48h)</td><td>Informar + nota Arion</td><td>1er Nivel</td><td>Resuelto</td></tr>
+                  <tr><td>Cliente sin fecha instalación (entrega &gt; 48h)</td><td>FW a Ruiz de Loizaga</td><td>1er Nivel</td><td>Resuelto</td></tr>
+                  <tr><td>Fecha no respetada (con nueva cita)</td><td>Informar + nota + FW si no informado</td><td>1er Nivel</td><td>Resuelto</td></tr>
+                  <tr><td>Fecha no respetada (sin info / varias programaciones)</td><td>FW a Ruiz de Loizaga</td><td>1er Nivel</td><td>Resuelto</td></tr>
+                  <tr><td>Mala calidad instalación</td><td>Solicitar fotos + comparar Arion + FW</td><td>1er Nivel</td><td>Resuelto</td></tr>
+                  <tr><td>Desperfectos domicilio (no arreglados)</td><td>Solicitar fotos + FW</td><td>ES MM 1er Nivel</td><td>Resuelto</td></tr>
+                  <tr><td>Desperfectos domicilio (ya arreglados, pide compensación)</td><td>FW a Ruiz de Loizaga</td><td>ES MM 1er Nivel</td><td>Resuelto</td></tr>
+                  <tr><td>Costes extra instalación</td><td>Explicar condiciones + escalar</td><td>ES MM Instalaciones</td><td>Pendiente</td></tr>
+                  <tr><td>Devoluciones con instalación</td><td>Ver anexo</td><td>Según caso</td><td>Variable</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- =====================================================
+             PESTAÑA 2: GESTIÓN DE INCIDENCIAS
+             ===================================================== -->
+        <div class="tab-panel" id="tab-incidencias">
+
+          <!-- SECCIÓN 1: SIN FECHA -->
+          <div class="section is-open" id="sec-i1">
+            <div class="section__head" data-toggle="sec-i1">
+              <h2><span class="section__num">1</span> Cliente sin fecha de instalación y pedido entregado</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">Revisar la información en Arion (comentarios y llamadas) e informar al cliente. El flujo depende del tiempo transcurrido desde la recepción del pedido.</p>
+
+              <div class="oraclebar">
+                <span class="oraclebar__title">Gestión en Oracle</span>
+                <div class="oraclebar__items">
+                  <span class="oraclechip"><span class="oraclechip__label">Categoría</span><span class="oraclechip__value">Incidencia en Instalación</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Cola</span><span class="oraclechip__value">1er Nivel</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Estado</span><span class="oraclechip__value">Resuelto</span></span>
+                </div>
+              </div>
+
+              <div class="card" data-form="i1">
+                <div class="card__head"><div><div class="card__title">Datos del cliente / pedido</div><div class="card__sub">Se insertan automáticamente en la nota interna.</div></div></div>
+                <div class="form-grid">
+                  <div class="form-field"><label>Pedido</label><input type="text" data-key="pedido"></div>
+                  <div class="form-field"><label>Cliente</label><input type="text" data-key="nombre"></div>
+                  <div class="form-field"><label>DNI</label><input type="text" data-key="dni"></div>
+                  <div class="form-field"><label>Teléfono</label><input type="text" data-key="telefono"></div>
+                  <div class="form-field"><label>Email</label><input type="text" data-key="email"></div>
+                  <div class="form-field"><label>Observaciones</label><input type="text" data-key="observaciones"></div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn" type="button" data-clear="i1">Borrar datos</button>
+                  <span class="form-status" data-status="i1"></span>
+                </div>
+              </div>
+
+              <div class="subblock">
+                <div class="subblock__title"><span class="subblock__tag">A</span> Cita dentro de plazo (recepción &lt; 48 h)</div>
+                <ol>
+                  <li>Informar al cliente del proceso para tranquilizarlo.</li>
+                  <li>Dejar nota en la plataforma Arion indicando que el cliente ya ha recibido el pedido, para informar a Arion.</li>
+                  <li>Cerrar la incidencia en 1er Nivel.</li>
+                  <li>Si el cliente solicita más información, facilitar el teléfono de Arion: <strong>911 082 605 · Opción 2</strong>.</li>
+                </ol>
+              </div>
+
+              <div class="subblock subblock--alt">
+                <div class="subblock__title"><span class="subblock__tag">B</span> Cita fuera de plazo (recepción &gt; 48 h)</div>
+                <ol>
+                  <li>Revisar plataforma Arion.</li>
+                  <li><strong>Si hay llamada programada:</strong> informar al cliente, dejar nota en comentarios para constancia y realizar <strong>FW desde Oracle a <code>ruizdeloizaga@mediamarkt.es</code></strong> para seguimiento con Arion.</li>
+                  <li>Cerrar la incidencia en 1er Nivel.</li>
+                </ol>
+              </div>
+
+              <div class="mailbar">
+                <span class="mailbar__label">FW a Ruiz de Loizaga</span>
+                <div class="mailbar__items">
+                  <span class="mailchip"><span class="mailchip__text">ruizdeloizaga@mediamarkt.es</span><button type="button" class="mailchip__copy" data-mail="ruizdeloizaga@mediamarkt.es">Copiar</button></span>
+                </div>
+                <button type="button" class="mailbar__btn" data-copy-both>Copiar</button>
+                <a class="mailbar__link" href="https://thedarkkningt17.github.io/artemisa/datosdeaccesoweb.html" target="_blank" rel="noopener">Datos de acceso web</a>
+              </div>
+
+              <div class="template">
+                <div class="template__head">
+                  <div><div class="template__title">Nota interna — Sin fecha de instalación <span class="badge badge--internal">Nota interna</span></div><div class="template__hint">Registro del contacto y de la gestión realizada.</div></div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-i1" data-scope="i1">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-i1">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-i1">Hola,
+
+Nos ha contactado un cliente indicando que no tiene fecha de instalación asignada y que ya ha recibido el pedido.
+
+Se revisa la información en Arion (comentarios y llamadas) y se informa al cliente del proceso.
+
+[Indicar aquí si aplica subcaso A o B]
+
+Datos del cliente:
+
+• Pedido: {{pedido}}
+• Cliente: {{nombre}}
+• DNI: {{dni}}
+• Teléfono: {{telefono}}
+• Email: {{email}}
+• Observaciones: {{observaciones}}
+
+Muchas gracias.</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 2: FECHA NO RESPETADA -->
+          <div class="section" id="sec-i2">
+            <div class="section__head" data-toggle="sec-i2">
+              <h2><span class="section__num">2</span> Fecha de instalación no respetada</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">El instalador no acudió en la fecha acordada. Se valida en Oracle y Arion, y se actúa según si hay nueva cita o no.</p>
+
+              <div class="oraclebar">
+                <span class="oraclebar__title">Gestión en Oracle</span>
+                <div class="oraclebar__items">
+                  <span class="oraclechip"><span class="oraclechip__label">Categoría</span><span class="oraclechip__value">Incidencia en Instalación</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Cola</span><span class="oraclechip__value">1er Nivel</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Estado</span><span class="oraclechip__value">Resuelto</span></span>
+                </div>
+              </div>
+
+              <div class="card" data-form="i2">
+                <div class="card__head"><div><div class="card__title">Datos del cliente / pedido</div><div class="card__sub">Se insertan automáticamente en la nota interna.</div></div></div>
+                <div class="form-grid">
+                  <div class="form-field"><label>Pedido</label><input type="text" data-key="pedido"></div>
+                  <div class="form-field"><label>Cliente</label><input type="text" data-key="nombre"></div>
+                  <div class="form-field"><label>DNI</label><input type="text" data-key="dni"></div>
+                  <div class="form-field"><label>Teléfono</label><input type="text" data-key="telefono"></div>
+                  <div class="form-field"><label>Email</label><input type="text" data-key="email"></div>
+                  <div class="form-field"><label>Fecha acordada</label><input type="text" data-key="fecha_acordada"></div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn" type="button" data-clear="i2">Borrar datos</button>
+                  <span class="form-status" data-status="i2"></span>
+                </div>
+              </div>
+
+              <div class="subblock">
+                <div class="subblock__title"><span class="subblock__tag">A</span> Hay nueva cita en proceso y hay información</div>
+                <ol>
+                  <li>Revisar Oracle y plataforma Arion.</li>
+                  <li>Informar al cliente y dejar nota en el chat con los comentarios.</li>
+                  <li>Si el cliente <strong>no estaba informado</strong> del cambio → realizar <strong>FW desde Oracle a <code>ruizdeloizaga@mediamarkt.es</code></strong> para que revise lo ocurrido.</li>
+                  <li>Cerrar la incidencia en 1er Nivel.</li>
+                </ol>
+              </div>
+
+              <div class="subblock subblock--alt">
+                <div class="subblock__title"><span class="subblock__tag">B</span> No hay información sobre lo ocurrido ni siguiente fecha</div>
+                <ol>
+                  <li>Realizar <strong>FW desde Oracle a <code>ruizdeloizaga@mediamarkt.es</code></strong> para que gestione con Arion la cita lo antes posible.</li>
+                  <li>Cerrar la incidencia en 1er Nivel.</li>
+                </ol>
+              </div>
+
+              <div class="subblock">
+                <div class="subblock__title"><span class="subblock__tag">C</span> Caso especial: varias programaciones sin visita</div>
+                <ol>
+                  <li>Si el cliente ha recibido varias programaciones y sigue sin recibir visita, enviar <strong>FW desde Oracle a <code>ruizdeloizaga@mediamarkt.es</code></strong> indicando lo que ocurre y que, pese a que hay información al cliente, se le está retrasando su cita.</li>
+                  <li>Cerrar la incidencia en 1er Nivel.</li>
+                </ol>
+              </div>
+
+              <div class="mailbar">
+                <span class="mailbar__label">FW a Ruiz de Loizaga · Asunto</span>
+                <div class="mailbar__items">
+                  <span class="mailchip"><span class="mailchip__text">ruizdeloizaga@mediamarkt.es</span><button type="button" class="mailchip__copy" data-mail="ruizdeloizaga@mediamarkt.es">Copiar</button></span>
+                  <span class="mailchip"><span class="mailchip__text">Asunto: No ha quedado bien instalado / Falta algún trabajo por hacer / Desperfectos ocasionados por el instalador</span><button type="button" class="mailchip__copy" data-mail="No ha quedado bien instalado / Falta algún trabajo por hacer / Desperfectos ocasionados por el instalador">Copiar</button></span>
+                </div>
+                <button type="button" class="mailbar__btn" data-copy-both>Copiar</button>
+                <a class="mailbar__link" href="https://thedarkkningt17.github.io/artemisa/datosdeaccesoweb.html" target="_blank" rel="noopener">Datos de acceso web</a>
+              </div>
+
+              <div class="template">
+                <div class="template__head">
+                  <div><div class="template__title">Nota interna — Fecha no respetada <span class="badge badge--internal">Nota interna</span></div><div class="template__hint">Validación Oracle/Arion + FW a Ruiz de Loizaga.</div></div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-i2" data-scope="i2">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-i2">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-i2">Hola,
+
+Nos ha contactado un cliente indicando que la instalación no se ha realizado en la fecha acordada.
+
+Se valida en Oracle y plataforma Arion la cita programada y se comprueba si existe nueva cita asignada.
+
+[Indicar subcaso A, B o C según corresponda]
+
+Datos del cliente:
+
+• Pedido: {{pedido}}
+• Cliente: {{nombre}}
+• DNI: {{dni}}
+• Teléfono: {{telefono}}
+• Email: {{email}}
+• Fecha acordada: {{fecha_acordada}}
+
+Muchas gracias.</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 3: MALA CALIDAD -->
+          <div class="section" id="sec-i3">
+            <div class="section__head" data-toggle="sec-i3">
+              <h2><span class="section__num">3</span> Mala calidad en la instalación</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">El cliente reporta que la instalación no se ha realizado correctamente. Se contrasta con las evidencias de Arion y se envía FW si se confirma la incidencia.</p>
+
+              <div class="oraclebar">
+                <span class="oraclebar__title">Gestión en Oracle</span>
+                <div class="oraclebar__items">
+                  <span class="oraclechip"><span class="oraclechip__label">Categoría</span><span class="oraclechip__value">Incidencia en Instalación</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Cola</span><span class="oraclechip__value">1er Nivel</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Estado</span><span class="oraclechip__value">Resuelto</span></span>
+                </div>
+              </div>
+
+              <div class="card" data-form="i3">
+                <div class="card__head"><div><div class="card__title">Datos del cliente / pedido</div><div class="card__sub">Se insertan automáticamente en la nota interna.</div></div></div>
+                <div class="form-grid">
+                  <div class="form-field"><label>Pedido</label><input type="text" data-key="pedido"></div>
+                  <div class="form-field"><label>Cliente</label><input type="text" data-key="nombre"></div>
+                  <div class="form-field"><label>DNI</label><input type="text" data-key="dni"></div>
+                  <div class="form-field"><label>Teléfono</label><input type="text" data-key="telefono"></div>
+                  <div class="form-field"><label>Email</label><input type="text" data-key="email"></div>
+                  <div class="form-field"><label>Observaciones</label><input type="text" data-key="observaciones"></div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn" type="button" data-clear="i3">Borrar datos</button>
+                  <span class="form-status" data-status="i3"></span>
+                </div>
+              </div>
+
+              <div class="subblock">
+                <div class="subblock__title"><span class="subblock__tag">1</span> Revisar información de Arion e informar al cliente</div>
+                <ol>
+                  <li>Revisar la información dejada por Arion en su plataforma (fotos, comentarios…).</li>
+                  <li>Informar al cliente.</li>
+                </ol>
+              </div>
+
+              <div class="subblock subblock--alt">
+                <div class="subblock__title"><span class="subblock__tag">2</span> Si el cliente reclama solución</div>
+                <ol>
+                  <li>Solicitar al cliente <strong>fotos del estado de la instalación</strong> para contrastar con las fotos del instalador de Arion.</li>
+                  <li>Cerrar la incidencia en 1er Nivel.</li>
+                </ol>
+              </div>
+
+              <div class="subblock">
+                <div class="subblock__title"><span class="subblock__tag">3</span> Cuando el cliente aporte las fotos</div>
+                <ol>
+                  <li>Revisar las fotos y, en caso de que exista la incidencia, realizar <strong>FW desde Oracle a <code>ruizdeloizaga@mediamarkt.es</code></strong> para que gestione con Arion la solución lo antes posible.</li>
+                  <li>Cerrar la incidencia en 1er Nivel.</li>
+                </ol>
+              </div>
+
+              <div class="mailbar">
+                <span class="mailbar__label">FW a Ruiz de Loizaga · Asunto</span>
+                <div class="mailbar__items">
+                  <span class="mailchip"><span class="mailchip__text">ruizdeloizaga@mediamarkt.es</span><button type="button" class="mailchip__copy" data-mail="ruizdeloizaga@mediamarkt.es">Copiar</button></span>
+                  <span class="mailchip"><span class="mailchip__text">Asunto: No ha quedado bien instalado / Falta algún trabajo por hacer</span><button type="button" class="mailchip__copy" data-mail="No ha quedado bien instalado / Falta algún trabajo por hacer">Copiar</button></span>
+                </div>
+                <button type="button" class="mailbar__btn" data-copy-both>Copiar</button>
+                <a class="mailbar__link" href="https://thedarkkningt17.github.io/artemisa/datosdeaccesoweb.html" target="_blank" rel="noopener">Datos de acceso web</a>
+              </div>
+
+              <div class="template">
+                <div class="template__head">
+                  <div><div class="template__title">Nota interna — Mala calidad <span class="badge badge--internal">Nota interna</span></div><div class="template__hint">Solicitud de fotos + contraste Arion + FW.</div></div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-i3" data-scope="i3">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-i3">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-i3">Hola,
+
+Nos ha contactado un cliente indicando que la instalación no se ha realizado con la calidad esperada.
+
+Se revisa la información de Arion (fotos y comentarios) y se contrasta con las fotos aportadas por el cliente.
+
+[Indicar si se ha confirmado la incidencia o no]
+
+En caso de confirmarse, se envía FW a Ruiz de Loizaga para que gestione con Arion la solución.
+
+Datos del cliente:
+
+• Pedido: {{pedido}}
+• Cliente: {{nombre}}
+• DNI: {{dni}}
+• Teléfono: {{telefono}}
+• Email: {{email}}
+• Observaciones: {{observaciones}}
+
+Muchas gracias.</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 4: DESPERFECTOS DOMICILIO -->
+          <div class="section" id="sec-i4">
+            <div class="section__head" data-toggle="sec-i4">
+              <h2><span class="section__num">4</span> Desperfectos en el domicilio causados por la instalación</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">El cliente reporta desperfectos en el domicilio causados durante la instalación. Se revisan las observaciones de Arion y se actúa según si están reparados o no.</p>
+
+              <div class="oraclebar">
+                <span class="oraclebar__title">Gestión en Oracle</span>
+                <div class="oraclebar__items">
+                  <span class="oraclechip"><span class="oraclechip__label">Categoría</span><span class="oraclechip__value">Incidencia en Instalación</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Cola</span><span class="oraclechip__value">ES MM 1er Nivel</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Estado</span><span class="oraclechip__value">Resuelto (tras FW)</span></span>
+                </div>
+              </div>
+
+              <div class="card" data-form="i4">
+                <div class="card__head"><div><div class="card__title">Datos del cliente / pedido</div><div class="card__sub">Se insertan automáticamente en la nota interna.</div></div></div>
+                <div class="form-grid">
+                  <div class="form-field"><label>Pedido</label><input type="text" data-key="pedido"></div>
+                  <div class="form-field"><label>Cliente</label><input type="text" data-key="nombre"></div>
+                  <div class="form-field"><label>DNI</label><input type="text" data-key="dni"></div>
+                  <div class="form-field"><label>Teléfono</label><input type="text" data-key="telefono"></div>
+                  <div class="form-field"><label>Email</label><input type="text" data-key="email"></div>
+                  <div class="form-field"><label>Observaciones</label><input type="text" data-key="observaciones"></div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn" type="button" data-clear="i4">Borrar datos</button>
+                  <span class="form-status" data-status="i4"></span>
+                </div>
+              </div>
+
+              <div class="note note--info">
+                <strong>Antes de actuar:</strong> tomar nota de toda la información facilitada por el cliente y revisar las observaciones en Arion (fotos, comentarios y firma del cliente).
+              </div>
+
+              <div class="subblock">
+                <div class="subblock__title"><span class="subblock__tag">A</span> Desperfectos NO arreglados</div>
+                <ol>
+                  <li>Solicitar <strong>fotos de los desperfectos</strong> al cliente.</li>
+                  <li>Resolver la incidencia <strong>dejándola asignada a ES MM 1er Nivel</strong>.</li>
+                  <li>Cuando el cliente aporte las fotos: revisarlas y realizar <strong>FW desde Oracle a <code>ruizdeloizaga@mediamarkt.es</code></strong> para que gestione con Arion la solución.</li>
+                  <li>Cerrar la incidencia en 1er Nivel.</li>
+                </ol>
+              </div>
+
+              <div class="subblock subblock--alt">
+                <div class="subblock__title"><span class="subblock__tag">B</span> Desperfectos YA arreglados pero solicita compensación</div>
+                <ol>
+                  <li>Realizar <strong>FW desde Oracle a <code>ruizdeloizaga@mediamarkt.es</code></strong> para que gestione con Arion la solución lo antes posible.</li>
+                  <li>Cerrar la incidencia en 1er Nivel.</li>
+                </ol>
+              </div>
+
+              <div class="mailbar">
+                <span class="mailbar__label">FW a Ruiz de Loizaga · Asunto</span>
+                <div class="mailbar__items">
+                  <span class="mailchip"><span class="mailchip__text">ruizdeloizaga@mediamarkt.es</span><button type="button" class="mailchip__copy" data-mail="ruizdeloizaga@mediamarkt.es">Copiar</button></span>
+                  <span class="mailchip"><span class="mailchip__text">Asunto: Desperfectos ocasionados por el instalador</span><button type="button" class="mailchip__copy" data-mail="Desperfectos ocasionados por el instalador">Copiar</button></span>
+                </div>
+                <button type="button" class="mailbar__btn" data-copy-both>Copiar</button>
+                <a class="mailbar__link" href="https://the dark knight17.github.io/artemisa/datosdeaccesoweb.html" target="_blank" rel="noopener">Datos de acceso web</a>
+              </div>
+
+              <div class="template">
+                <div class="template__head">
+                  <div><div class="template__title">Nota interna — Desperfectos en domicilio <span class="badge badge--internal">Nota interna</span></div><div class="template__hint">Solicitud de evidencias + FW según caso.</div></div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-i4" data-scope="i4">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-i4">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-i4">Hola,
+
+Nos ha contactado un cliente indicando que se han producido desperfectos en su domicilio durante la instalación.
+
+[Indicar subcaso A (no arreglados) o B (ya arreglados, pide compensación)]
+
+Datos del cliente:
+
+• Pedido: {{pedido}}
+• Cliente: {{nombre}}
+• DNI: {{dni}}
+• Teléfono: {{telefono}}
+• Email: {{email}}
+• Observaciones: {{observaciones}}
+
+Muchas gracias.</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN 5: COSTES EXTRA -->
+          <div class="section" id="sec-i5">
+            <div class="section__head" data-toggle="sec-i5">
+              <h2><span class="section__num">5</span> Cliente reclama desacuerdo con costes extra de instalación</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">El cliente no está de acuerdo con costes extra notificados por el instalador por trabajos no incluidos en la instalación estándar.</p>
+
+              <div class="oraclebar">
+                <span class="oraclebar__title">Gestión en Oracle</span>
+                <div class="oraclebar__items">
+                  <span class="oraclechip"><span class="oraclechip__label">Categoría</span><span class="oraclechip__value">Incidencia en Instalación</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Cola</span><span class="oraclechip__value">ES MM Instalaciones</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Estado</span><span class="oraclechip__value">Pendiente</span></span>
+                </div>
+              </div>
+
+              <div class="card" data-form="i5">
+                <div class="card__head"><div><div class="card__title">Datos del cliente / pedido</div><div class="card__sub">Se insertan automáticamente en la nota interna.</div></div></div>
+                <div class="form-grid">
+                  <div class="form-field"><label>Pedido</label><input type="text" data-key="pedido"></div>
+                  <div class="form-field"><label>Cliente</label><input type="text" data-key="nombre"></div>
+                  <div class="form-field"><label>DNI</label><input type="text" data-key="dni"></div>
+                  <div class="form-field"><label>Teléfono</label><input type="text" data-key="telefono"></div>
+                  <div class="form-field"><label>Email</label><input type="text" data-key="email"></div>
+                  <div class="form-field"><label>Importe reclamado</label><input type="text" data-key="importe"></div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn" type="button" data-clear="i5">Borrar datos</button>
+                  <span class="form-status" data-status="i5"></span>
+                </div>
+              </div>
+
+              <div class="subblock">
+                <div class="subblock__title"><span class="subblock__tag">1</span> Explicar al cliente las condiciones de la instalación</div>
+                <ol>
+                  <li>Revisar lo que nos indica el cliente y explicar dónde encontrar los materiales e instalaciones que sí cubre el coste de la instalación estándar.</li>
+                  <li>Explicar al cliente dónde se detallan esas condiciones en la web, tanto previa como posterior a la compra.</li>
+                </ol>
+              </div>
+
+              <div class="subblock subblock--alt">
+                <div class="subblock__title"><span class="subblock__tag">2</span> Si el cliente insiste o hay sospecha de cargo incorrecto</div>
+                <ol>
+                  <li>Trasladar el caso por Oracle a la cola <strong>ES MM Instalaciones</strong> para su revisión.</li>
+                  <li>Detallar todo lo que nos indique el cliente, informando del descontento o el motivo por el que el cargo pudiera ser incorrecto con el mayor nivel de detalle posible.</li>
+                  <li>Dejar la incidencia en estado <strong>Pendiente</strong>.</li>
+                </ol>
+              </div>
+
+              <div class="template">
+                <div class="template__head">
+                  <div><div class="template__title">Nota interna — Costes extra <span class="badge badge--internal">Nota interna</span></div><div class="template__hint">Detalle del desacuerdo + escalado a ES MM Instalaciones.</div></div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-i5" data-scope="i5">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-i5">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-i5">Hola,
+
+Nos ha contactado un cliente indicando que se le han notificado costes extra no incluidos en la instalación estándar y no está de acuerdo con ellos.
+
+Se le han explicado las condiciones de la instalación (materiales e instalaciones incluidas) y dónde se detallan en la web.
+
+[Indicar si el cliente insiste o si hay sospecha de cargo incorrecto]
+
+Datos del cliente:
+
+• Pedido: {{pedido}}
+• Cliente: {{nombre}}
+• DNI: {{dni}}
+• Teléfono: {{telefono}}
+• Email: {{email}}
+• Importe reclamado: {{importe}}
+
+Muchas gracias.</pre>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- =====================================================
+             PESTAÑA 3: ANEXO DEVOLUCIONES
+             ===================================================== -->
+        <div class="tab-panel" id="tab-devoluciones">
+
+          <div class="note note--info">
+            <strong>Ámbito del anexo:</strong> solo pedidos <strong>HD y SFS</strong> (paquetería para abono; el cambio se realiza con la tienda). El resto de pedidos corresponden a tienda y deben pasarse a <strong>ES MM Store</strong> para su gestión.
+          </div>
+
+          <!-- ESCENARIO 1 -->
+          <div class="section is-open" id="sec-dev1">
+            <div class="section__head" data-toggle="sec-dev1">
+              <h2><span class="section__num">1</span> Devolución de artículo + instalación/servicio</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">El cliente solicita devolución del artículo y la instalación/servicio asociado. Se debe verificar en Arion si la instalación consta como realizada.</p>
+
+              <div class="card" data-form="dev1">
+                <div class="card__head"><div><div class="card__title">Datos del cliente / pedido</div><div class="card__sub">Se insertan automáticamente en la nota interna.</div></div></div>
+                <div class="form-grid">
+                  <div class="form-field"><label>Pedido</label><input type="text" data-key="pedido"></div>
+                  <div class="form-field"><label>Cliente</label><input type="text" data-key="nombre"></div>
+                  <div class="form-field"><label>DNI</label><input type="text" data-key="dni"></div>
+                  <div class="form-field"><label>Teléfono</label><input type="text" data-key="telefono"></div>
+                  <div class="form-field"><label>Email</label><input type="text" data-key="email"></div>
+                  <div class="form-field"><label>Instalación realizada (Arion)</label>
+                    <select data-key="instalacion">
+                      <option value="Sí, consta como hecha y hay fotos">Sí, consta como hecha y hay fotos</option>
+                      <option value="No consta como hecha">No consta como hecha</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn" type="button" data-clear="dev1">Borrar datos</button>
+                  <span class="form-status" data-status="dev1"></span>
+                </div>
+              </div>
+
+              <div class="subblock">
+                <div class="subblock__title"><span class="subblock__tag">A</span> Instalación consta como hecha y hay fotos</div>
+                <ol>
+                  <li>Explicar al cliente que, si desea devolver un producto ya instalado, debe <strong>desinstalarlo previamente</strong>.</li>
+                  <li>Si lo hace por su cuenta, debe asumir la responsabilidad de que el producto para devolución esté en perfectas condiciones.</li>
+                  <li>Si quiere que MediaMarkt realice la desinstalación (tendrá coste), enviar <strong>FW con toda la información a <code>ruizdeloizaga@mediamarkt.es</code></strong>.</li>
+                </ol>
+              </div>
+
+              <div class="subblock subblock--alt">
+                <div class="subblock__title"><span class="subblock__tag">B</span> Instalación NO consta como hecha</div>
+                <ol>
+                  <li>Enviar <strong>FW con toda la información a <code>ruizdeloizaga@mediamarkt.es</code></strong>.</li>
+                  <li>Ruiz contestará si está realizada o no:
+                    <ul>
+                      <li>Si <strong>está realizada</strong> → gestionar como el caso A.</li>
+                      <li>Si <strong>no está realizada</strong> → gestionar la devolución del producto siguiendo el procedimiento de devoluciones vigente.</li>
+                    </ul>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="mailbar">
+                <span class="mailbar__label">FW a Ruiz de Loizaga</span>
+                <div class="mailbar__items">
+                  <span class="mailchip"><span class="mailchip__text">ruizdeloizaga@mediamarkt.es</span><button type="button" class="mailchip__copy" data-mail="ruizdeloizaga@mediamarkt.es">Copiar</button></span>
+                </div>
+                <button type="button" class="mailbar__btn" data-copy-both>Copiar</button>
+                <a class="mailbar__link" href="https://thedarkkningt17.github.io/artemisa/datosdeaccesoweb.html" target="_blank" rel="noopener">Datos de acceso web</a>
+              </div>
+
+              <div class="template">
+                <div class="template__head">
+                  <div><div class="template__title">Nota interna — Devolución artículo + instalación <span class="badge badge--internal">Nota interna</span></div><div class="template__hint">Registro del caso y gestión realizada.</div></div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-dev1" data-scope="dev1">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-dev1">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-dev1">Hola,
+
+Nos ha contactado un cliente solicitando la devolución del artículo adquirido junto con la instalación/servicio asociado.
+
+Se revisa en plataforma Arion si la instalación consta como realizada.
+
+Estado en Arion: {{instalacion}}
+
+[Indicar subcaso A o B y gestión realizada]
+
+Datos del cliente:
+
+• Pedido: {{pedido}}
+• Cliente: {{nombre}}
+• DNI: {{dni}}
+• Teléfono: {{telefono}}
+• Email: {{email}}
+
+Muchas gracias.</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- ESCENARIO 2 -->
+          <div class="section" id="sec-dev2">
+            <div class="section__head" data-toggle="sec-dev2">
+              <h2><span class="section__num">2</span> Devolución solo de instalación/servicio</h2>
+              <span class="section__toggle">Mostrar / ocultar
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </div>
+            <div class="section__body">
+              <p class="section__desc">El cliente quiere cancelar la instalación antes de realizarse y quedarse el producto para instalarlo por su cuenta.</p>
+
+              <div class="card" data-form="dev2">
+                <div class="card__head"><div><div class="card__title">Datos del cliente / pedido</div><div class="card__sub">Se insertan automáticamente en la nota interna.</div></div></div>
+                <div class="form-grid">
+                  <div class="form-field"><label>Pedido</label><input type="text" data-key="pedido"></div>
+                  <div class="form-field"><label>Cliente</label><input type="text" data-key="nombre"></div>
+                  <div class="form-field"><label>DNI</label><input type="text" data-key="dni"></div>
+                  <div class="form-field"><label>Teléfono</label><input type="text" data-key="telefono"></div>
+                  <div class="form-field"><label>Email</label><input type="text" data-key="email"></div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn" type="button" data-clear="dev2">Borrar datos</button>
+                  <span class="form-status" data-status="dev2"></span>
+                </div>
+              </div>
+
+              <div class="subblock">
+                <div class="subblock__title"><span class="subblock__tag">1</span> Indicar cancelación en Arion</div>
+                <ol>
+                  <li>Entrar en la plataforma Arion y dejar indicación de que el cliente quiere cancelar la instalación y que cierren el expediente.</li>
+                </ol>
+              </div>
+
+              <div class="subblock subblock--alt">
+                <div class="subblock__title"><span class="subblock__tag">2</span> Pasar a ES MM Instalaciones</div>
+                <ol>
+                  <li>Pasar el caso a <strong>ES MM Instalaciones</strong> para la comprobación del caso y el abono de la instalación al cliente.</li>
+                </ol>
+              </div>
+
+              <div class="oraclebar">
+                <span class="oraclebar__title">Gestión en Oracle</span>
+                <div class="oraclebar__items">
+                  <span class="oraclechip"><span class="oraclechip__label">Categoría</span><span class="oraclechip__value">Incidencia en Instalación</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Cola</span><span class="oraclechip__value">ES MM Instalaciones</span></span>
+                  <span class="oraclechip"><span class="oraclechip__label">Estado</span><span class="oraclechip__value">Pendiente</span></span>
+                </div>
+              </div>
+
+              <div class="template">
+                <div class="template__head">
+                  <div><div class="template__title">Nota interna — Cancelación solo instalación <span class="badge badge--internal">Nota interna</span></div><div class="template__hint">Cancelación en Arion + escalado a ES MM Instalaciones.</div></div>
+                  <div class="template__actions">
+                    <button class="btn btn--dark btn--small" data-fill="tpl-dev2" data-scope="dev2">Rellenar y copiar</button>
+                    <button class="btn btn--primary btn--small" data-copy="tpl-dev2">Copiar</button>
+                  </div>
+                </div>
+                <pre class="template__body" id="tpl-dev2">Hola,
+
+Nos ha contactado un cliente solicitando cancelar únicamente la instalación/servicio y quedarse el producto para instalarlo por su cuenta.
+
+Se ha dejado indicación en la plataforma Arion de que el cliente desea cancelar la instalación y que cierren el expediente.
+
+Se pasa el caso a ES MM Instalaciones para la comprobación y el abono de la instalación al cliente.
+
+Datos del cliente:
+
+• Pedido: {{pedido}}
+• Cliente: {{nombre}}
+• DNI: {{dni}}
+• Teléfono: {{telefono}}
+• Email: {{email}}
+
+Muchas gracias.</pre>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>Diseñado por <strong>Ledezma Enterprises</strong></span>
+      <span>Portal interno <strong>MediaMarkt</strong> · 2026</span>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+/* ================== UI ================== */
+const app = document.getElementById('app');
+const overlay = document.getElementById('overlay');
+const hamburger = document.getElementById('hamburger');
+const btnCollapse = document.getElementById('btnCollapse');
+
+btnCollapse.addEventListener('click', () => app.classList.toggle('is-collapsed'));
+hamburger.addEventListener('click', () => app.classList.toggle('is-mobile-open'));
+overlay.addEventListener('click', () => app.classList.remove('is-mobile-open'));
+
+(function pintarFecha(){
+  const el = document.getElementById('topbarDate');
+  if(!el) return;
+  const now = new Date();
+  const txt = now.toLocaleDateString('es-ES',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  el.textContent = txt.charAt(0).toUpperCase() + txt.slice(1);
+})();
+
+/* ================== PESTAÑAS ================== */
+function activarTab(id){
+  document.querySelectorAll('#mainTabs .tabs__btn').forEach(b => b.classList.toggle('is-active', b.dataset.tab === id));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('is-visible', p.id === id));
+}
+document.getElementById('mainTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tabs__btn');
+  if (!btn) return;
+  activarTab(btn.dataset.tab);
+});
+
+/* ================== ACORDEÓN ================== */
+document.querySelectorAll('[data-toggle]').forEach(head => {
+  head.addEventListener('click', () => {
+    const sec = document.getElementById(head.dataset.toggle);
+    if (sec) sec.classList.toggle('is-open');
+  });
+});
+
+/* ================== FORMULARIOS ================== */
+const forms = document.querySelectorAll('[data-form]');
+function getScopeData(scope){
+  const form = document.querySelector(`[data-form="${scope}"]`);
+  const data = {};
+  if(!form) return data;
+  form.querySelectorAll('input[data-key], select[data-key]').forEach(input => data[input.dataset.key] = input.value.trim());
+  return data;
+}
+function loadScopeData(scope){
+  const form = document.querySelector(`[data-form="${scope}"]`);
+  if(!form) return;
+  form.querySelectorAll('input[data-key], select[data-key]').forEach(input => {
+    const stored = localStorage.getItem(`mm_inst_${scope}_${input.dataset.key}`);
+    if(stored !== null) input.value = stored;
+  });
+}
+function bindScopeForm(scope){
+  const form = document.querySelector(`[data-form="${scope}"]`);
+  if(!form) return;
+  const status = document.querySelector(`[data-status="${scope}"]`);
+  form.querySelectorAll('input[data-key], select[data-key]').forEach(input => {
+    input.addEventListener('input', () => {
+      localStorage.setItem(`mm_inst_${scope}_${input.dataset.key}`, input.value);
+      if(status){ status.textContent = 'Datos guardados'; clearTimeout(input._t); input._t = setTimeout(() => { status.textContent = ''; }, 1200); }
+    });
+  });
+  const clearBtn = document.querySelector(`[data-clear="${scope}"]`);
+  if(clearBtn){
+    clearBtn.addEventListener('click', () => {
+      form.querySelectorAll('input[data-key], select[data-key]').forEach(input => {
+        if(input.tagName === 'SELECT') input.selectedIndex = 0;
+        else input.value = '';
+        localStorage.removeItem(`mm_inst_${scope}_${input.dataset.key}`);
+      });
+      if(status){ status.textContent = 'Datos borrados'; setTimeout(() => { status.textContent = ''; }, 1500); }
+    });
+  }
+}
+forms.forEach(f => { const s = f.dataset.form; loadScopeData(s); bindScopeForm(s); });
+
+/* ================== COPIAR ================== */
+function fillTemplate(text, data){
+  return text.replace(/\{\{(\w+)\}\}/g, (m, k) => (data[k] !== undefined && data[k] !== '' ? data[k] : m));
+}
+async function copyText(text, btn, originalLabel){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(err){
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }
+  if(btn){
+    btn.textContent = '¡Copiado!';
+    btn.classList.add('is-copied');
+    setTimeout(() => { btn.textContent = originalLabel; btn.classList.remove('is-copied'); }, 1600);
+  }
+}
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  const original = btn.textContent;
+  btn.addEventListener('click', () => {
+    const text = document.getElementById(btn.dataset.copy).innerText;
+    copyText(text, btn, original);
+  });
+});
+document.querySelectorAll('[data-fill]').forEach(btn => {
+  const original = btn.textContent;
+  btn.addEventListener('click', () => {
+    const scope = btn.dataset.scope;
+    const raw = document.getElementById(btn.dataset.fill).innerText;
+    const filled = fillTemplate(raw, getScopeData(scope));
+    copyText(filled, btn, original);
+  });
+});
+
+/* ================== COPIAR EMAILS ================== */
+document.querySelectorAll('.mailchip__copy').forEach(btn => {
+  const original = btn.textContent;
+  btn.addEventListener('click', () => copyText(btn.dataset.mail, btn, original));
+});
+document.querySelectorAll('.mailbar').forEach(bar => {
+  const btn = bar.querySelector('[data-copy-both]');
+  if(!btn) return;
+  const original = btn.textContent;
+  btn.addEventListener('click', () => {
+    const mails = Array.from(bar.querySelectorAll('.mailchip__text')).map(el => el.textContent.trim()).join('\n');
+    copyText(mails, btn, original);
+  });
+});
+document.querySelectorAll('.contactbar__copy').forEach(btn => {
+  const original = btn.textContent;
+  btn.addEventListener('click', () => copyText(btn.dataset.copyMail, btn, original));
+});
+</script>
+</body>
+</html>
