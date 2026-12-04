@@ -419,32 +419,36 @@ function viewEstadoPedidoFicha(slug, modo = 'avanzar'){
   const e = getEstadoPorSlug(slug); if(!e) return viewNotFound();
   const grupo = gruposEstadoPedido[e.grupo]; const esCancelar = modo === 'cancelar';
 
+  // Formulario de datos + plantilla de nota privada
   const formCampos = `
     <h3 style="margin-top:24px">📝 Datos del cliente</h3>
-    <label for="ep_numeroPedido">Número de pedido</label>
+    <label for="ep_numeroPedido">Nº pedido</label>
     <input type="text" id="ep_numeroPedido" data-campo="numeroPedido" value="${esc(state.datos.numeroPedido || '')}">
     
     <label for="ep_fechaCompra">Fecha de la compra</label>
     <input type="date" id="ep_fechaCompra" data-campo="fechaCompra" value="${esc(state.datos.fechaCompra || '')}">
     
-    <label for="ep_nombre">Nombres y apellidos</label>
+    <label for="ep_nombre">Nombre y apellidos</label>
     <input type="text" id="ep_nombre" data-campo="nombre" value="${esc(state.datos.nombre || '')}">
     
-    <label for="ep_dni">DNI / NIE</label>
+    <label for="ep_dni">DNI</label>
     <input type="text" id="ep_dni" data-campo="dni" value="${esc(state.datos.dni || '')}">
     
     <label for="ep_telefono">Teléfono de contacto</label>
     <input type="text" id="ep_telefono" data-campo="telefono" value="${esc(state.datos.telefono || '')}">
     
-    <label for="ep_email">Email del PM</label>
+    <label for="ep_email">Email</label>
     <input type="text" id="ep_email" data-campo="email" value="${esc(state.datos.email || '')}">
     
-    <label for="ep_detalle">Detalle de la consulta</label>
-    <textarea id="ep_detalle" data-campo="detalle">${esc(state.datos.detalle || '')}</textarea>
+    <label for="ep_detalle">¿Qué necesita el cliente? (detallar)</label>
+    <textarea id="ep_detalle" data-campo="detalle" style="min-height:100px" placeholder="Ej: El cliente llamó porque el pedido sigue en estado Shipped desde hace 5 días y necesita saber cuándo lo recibirá...">${esc(state.datos.detalle || '')}</textarea>
 
-    <h3 style="margin-top:24px">📧 Plantilla email al cliente</h3>
+    <h3 style="margin-top:24px">📋 Nota privada (plantilla)</h3>
     <textarea id="preview" readonly></textarea>
-    <div style="margin-top:12px"><button class="btn btn-success" data-copiar>📋 Copiar plantilla</button></div>
+    <div style="margin-top:12px">
+      <button class="btn btn-success" data-copiar>📋 Copiar nota</button>
+      <button class="btn btn-secondary" data-limpiar>🗑️ Limpiar campos</button>
+    </div>
   `;
 
   const bloqueAvanzar = e.flujoAvanzar && !esCancelar ? `<h3 style="margin-top:24px">⏩ Pasos para avanzar</h3>${e.flujoAvanzar}` : '';
@@ -490,23 +494,21 @@ function buscarEstadoPedido(){
   `).join('');
 }
 
-/* ===== PLANTILLA ===== */
+/* ===== PLANTILLA NOTA PRIVADA ===== */
 function plantillaEstadoPedido(){
   const d = state.datos;
+  const detalle = d.detalle || '[Describir lo que necesita el cliente con detalle]';
   return `Hola,
 
-Nos ha contactado un cliente en relación a una compra online. El estado del pedido se encuentra en: ${estadoActual?.estado || '__________'}.
-
-Procede a realizar la gestión de acuerdo a como se plantea en el cuadro de procesos sobre el estado de este pedido.
+Nos ha contactado un cliente en relación a una compra realizada la cual está en estado ${estadoActual?.estado || '__________'}. El cliente nos contacta porque ${detalle}. Seguimos el procedimiento estipulado por el tipo de estado que está el pedido.
 
 Adjuntamos los datos del cliente:
-Número de pedido: ${d.numeroPedido || '__________'}
+Nº pedido: ${d.numeroPedido || '__________'}
 Fecha de la compra: ${formatearFechaCompra(d.fechaCompra)}
-Nombres y apellidos: ${d.nombre || '__________'}
+Nombre y apellidos: ${d.nombre || '__________'}
+DNI: ${d.dni || '__________'}
 Teléfono de contacto: ${d.telefono || '__________'}
-Email del PM: ${d.email || '__________'}
-
-Por favor, realizad las gestiones oportunas según lo solicitado por el cliente.
+Email: ${d.email || '__________'}
 
 Muchas gracias`;
 }
@@ -522,8 +524,14 @@ function montarFormularioFicha(slug){
   });
   document.querySelector('[data-copiar]')?.addEventListener('click', e=>{
     copiarTexto(ta.value).then(ok=>{
-      if(ok){ e.target.textContent='✅ Copiado'; setTimeout(()=>e.target.textContent='📋 Copiar plantilla',2000); toast('Plantilla copiada'); }
+      if(ok){ e.target.textContent='✅ Copiado'; setTimeout(()=>e.target.textContent='📋 Copiar nota',2000); toast('Nota copiada'); }
     });
+  });
+  document.querySelector('[data-limpiar]')?.addEventListener('click', ()=>{
+    state.datos = {};
+    document.querySelectorAll('[data-campo]').forEach(inp=>{ inp.value=''; });
+    render();
+    toast('Campos limpiados');
   });
 }
 
