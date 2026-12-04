@@ -332,7 +332,7 @@ const estadosPedido = [
     flujoCancelar:`<ul class="check-list"><li><strong>Dentro del plazo de entrega:</strong> reenviar a <code>gds_mmpinto@id-logistics.com</code>, <code>preparacion_pintomm@id-logistics.com</code>, <code>jorge.ocana@id-logistics.com</code> y <code>msola@id-logistics.com</code>. Usar la plantilla Oracle <em>Escalado Interno – Solicit Cancelación</em> y dejar el caso en <strong>1er Nivel Resuelto</strong>.</li><li><strong>Fuera del plazo de entrega:</strong> escalar a <strong>ES MM Omnicanal</strong> en estado <strong>Pendiente</strong>.</li></ul>`,
     plantillaAvanzar:`¡Hola!\n\nTe informamos que debido a una incidencia en nuestros sistemas tu pedido no está siendo gestionado con normalidad. Nuestros compañeros están trabajando para poder resolverlo. En un plazo máximo de 48 horas nos volveremos a poner en contacto contigo para ofrecerte la mejor solución.\n\nAnte cualquier consulta, puedes volver a ponerte en contacto con nosotros respondiendo a este mismo correo.\n\nTu equipo MediaMarkt.`,
     oracle:{ categoria:'No entrega en plazo', cola:'ES MM BO Atento', estado:'Pendiente' } },
-  { slug:'shipped', grupo:'avanzar', icono:'🚚📦', estado:'Shipped (1887)', derivarA:'1. preparacion_pintomm@id-logistics.com · 2. (Si persiste tras 24h) Omnicanal', plazo:'Pasadas 24 horas', plazoKey:'24h', cancelar:'cancelacionpedidos@id-logistics.com y preparacion_pintomm@id-logistics.com', cancelable:true, notas:'Pedido ya enviado. Escalar a Omnicanal sólo si persiste tras 24h.', oracle:{ categoria:'No entrega en plazo', cola:'1er Nivel', estado:'Resuelto' } },
+  { slug:'shipped-1887', grupo:'avanzar', icono:'🚚📦', estado:'Shipped (1887)', derivarA:'1. preparacion_pintomm@id-logistics.com · 2. (Si persiste tras 24h) Omnicanal', plazo:'Pasadas 24 horas', plazoKey:'24h', cancelar:'cancelacionpedidos@id-logistics.com y preparacion_pintomm@id-logistics.com', cancelable:true, notas:'Pedido ya enviado. Escalar a Omnicanal sólo si persiste tras 24h.', oracle:{ categoria:'No entrega en plazo', cola:'1er Nivel', estado:'Resuelto' } },
   { slug:'order-completed', grupo:'avanzar', icono:'✅', estado:'Order Completed', derivarA:'Estado final', plazo:'—', plazoKey:'na', cancelar:'Carrier → orden de rechazo*', cancelable:true, notas:'Estado final del pedido. No se puede avanzar.', oracle:{ categoria:'No entrega en plazo', cola:'1er Nivel', estado:'Resuelto' } },
   { slug:'procurement-created', grupo:'tienda', icono:'🏪🆕', estado:'Procurement Transfer Order Created (recogidas en tienda)', derivarA:'Escalar a MM Store para que lo gestione', plazo:'—', plazoKey:'na', cancelar:'Escalar MM Store / Pendiente', cancelable:true, notas:'Pedido de recogida creado, pendiente de tienda.', oracle:{ categoria:'No entrega en plazo', cola:'1er Nivel', estado:'Resuelto' } },
   { slug:'being-picked', grupo:'tienda', icono:'🏪🔍', estado:'Being Picked', derivarA:'Tienda debe revisar lo ocurrido y pasar pantallazo por Cherwell (si son errores técnicos)', plazo:'—', plazoKey:'na', cancelar:'Escalar MM Store / Pendiente', cancelable:true, notas:'Pedido en preparación por parte de la tienda.', oracle:{ categoria:'No entrega en plazo', cola:'1er Nivel', estado:'Resuelto' } },
@@ -416,11 +416,17 @@ function viewEstadoPedidoLista(grupoSlug){
 }
 
 function viewEstadoPedidoFicha(slug, modo = 'avanzar'){
-  const e = getEstadoPorSlug(slug); if(!e) return viewNotFound();
-  const grupo = gruposEstadoPedido[e.grupo]; const esCancelar = modo === 'cancelar';
+  // REDIRECCIÓN DE SEGURIDAD
+  if (slug === 'shipped') {
+    location.hash = `#/estado-pedido/ficha/shipped-1887?modo=${modo}`;
+    return '';
+  }
 
-  // Forzar estadoActual ANTES de renderizar la plantilla
-  estadoActual = e;
+  const e = getEstadoPorSlug(slug); 
+  if(!e) return viewNotFound();
+  
+  const grupo = gruposEstadoPedido[e.grupo]; const esCancelar = modo === 'cancelar';
+  estadoActual = e; 
 
   const formCampos = `
     <h3 style="margin-top:24px">📝 Datos del cliente</h3>
@@ -475,8 +481,9 @@ function viewEstadoPedidoFicha(slug, modo = 'avanzar'){
     </div>
   `;
 }
+
 function viewNotFound(){
-  return `<div class="card"><div class="alert alert-warning"><h3>Página no encontrada</h3></div><a class="btn btn-primary" href="#/estado-pedido">Volver</a></div>`;
+  return `<div class="card"><div class="alert alert-warning"><h3>Página no encontrada</h3><p>El estado del pedido no existe o la URL es incorrecta. Por favor, vuelve al menú principal.</p></div><a class="btn btn-primary" href="#/estado-pedido">⬅ Volver a Estado de Pedido</a></div>`;
 }
 
 /* ===== BÚSQUEDA ===== */
@@ -516,15 +523,13 @@ Muchas gracias`;
 
 /* ===== PREVIEW FICHA ===== */
 function montarFormularioFicha(slug){
-  // Aseguramos que el DOM ya está pintado
   requestAnimationFrame(()=>{
     const ta = document.getElementById('preview');
     if(!ta) return;
     estadoActual = getEstadoPorSlug(slug);
-
+    
     const refrescar = ()=>{ ta.value = plantillaEstadoPedido(); };
 
-    // Listener en cada campo del formulario
     document.querySelectorAll('[data-campo]').forEach(inp=>{
       inp.addEventListener('input', ()=>{
         state.datos[inp.dataset.campo] = inp.value;
@@ -532,18 +537,12 @@ function montarFormularioFicha(slug){
       });
     });
 
-    // Copiar
     document.querySelector('[data-copiar]')?.addEventListener('click', e=>{
       copiarTexto(ta.value).then(ok=>{
-        if(ok){
-          e.target.textContent='✅ Copiado';
-          setTimeout(()=>e.target.textContent='📋 Copiar nota',2000);
-          toast('Nota copiada');
-        }
+        if(ok){ e.target.textContent='✅ Copiado'; setTimeout(()=>e.target.textContent='📋 Copiar nota',2000); toast('Nota copiada'); }
       });
     });
 
-    // Limpiar
     document.querySelector('[data-limpiar]')?.addEventListener('click', ()=>{
       state.datos = {};
       document.querySelectorAll('[data-campo]').forEach(inp=>{ inp.value=''; });
@@ -555,16 +554,24 @@ function montarFormularioFicha(slug){
 
 /* ===== ROUTER ===== */
 function router(){
+  // Parseo robusto de la URL para evitar fallos
   const hash = location.hash.replace(/^#\/?/, '');
-  const p = hash.split('/').filter(Boolean);
+  const partes = hash.split('?')[0].split('/'); // Elimina los parámetros '?modo='
+  const p = partes.filter(Boolean);
   const cont = document.getElementById('contenido');
 
   if(p[0] === 'estado-pedido'){
     if(p.length === 1){ cont.innerHTML = viewEstadoPedidoHub(); return; }
     if(p[1] === 'ficha' && p[2]){
+      // Extrae el modo (avanzar/cancelar) de los parámetros de la URL
       const modo = new URLSearchParams(location.hash.split('?')[1] || '').get('modo') || 'avanzar';
-      cont.innerHTML = viewEstadoPedidoFicha(p[2], modo);
-      montarFormularioFicha(p[2]);
+      const html = viewEstadoPedidoFicha(p[2], modo);
+      
+      // Si la redirección devuelve vacío, no hace nada, el hashchange se encargará
+      if (html) {
+        cont.innerHTML = html;
+        montarFormularioFicha(p[2]);
+      }
       return;
     }
     cont.innerHTML = viewEstadoPedidoLista(p[1]);
@@ -576,11 +583,6 @@ function router(){
 /* ===== EVENTOS GLOBALES ===== */
 document.addEventListener('input', e=>{
   if(e.target.matches('[data-buscar-estado]')){ buscarEstadoPedido(); return; }
-  if(e.target.matches('[data-campo]')){
-    state.datos[e.target.dataset.campo] = e.target.value;
-    const ta = document.getElementById('preview');
-    if(ta && estadoActual) ta.value = plantillaEstadoPedido();
-  }
 });
 
 document.addEventListener('click', e=>{
