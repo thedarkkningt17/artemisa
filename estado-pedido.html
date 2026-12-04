@@ -419,7 +419,9 @@ function viewEstadoPedidoFicha(slug, modo = 'avanzar'){
   const e = getEstadoPorSlug(slug); if(!e) return viewNotFound();
   const grupo = gruposEstadoPedido[e.grupo]; const esCancelar = modo === 'cancelar';
 
-  // Formulario de datos + plantilla de nota privada
+  // Forzar estadoActual ANTES de renderizar la plantilla
+  estadoActual = e;
+
   const formCampos = `
     <h3 style="margin-top:24px">📝 Datos del cliente</h3>
     <label for="ep_numeroPedido">Nº pedido</label>
@@ -441,10 +443,10 @@ function viewEstadoPedidoFicha(slug, modo = 'avanzar'){
     <input type="text" id="ep_email" data-campo="email" value="${esc(state.datos.email || '')}">
     
     <label for="ep_detalle">¿Qué necesita el cliente? (detallar)</label>
-    <textarea id="ep_detalle" data-campo="detalle" style="min-height:100px" placeholder="Ej: El cliente llamó porque el pedido sigue en estado Shipped desde hace 5 días y necesita saber cuándo lo recibirá...">${esc(state.datos.detalle || '')}</textarea>
+    <textarea id="ep_detalle" data-campo="detalle" style="min-height:100px" placeholder="Ej: El cliente llamó porque el pedido sigue en estado Shipped desde hace 5 días...">${esc(state.datos.detalle || '')}</textarea>
 
     <h3 style="margin-top:24px">📋 Nota privada (plantilla)</h3>
-    <textarea id="preview" readonly></textarea>
+    <textarea id="preview" readonly>${esc(plantillaEstadoPedido())}</textarea>
     <div style="margin-top:12px">
       <button class="btn btn-success" data-copiar>📋 Copiar nota</button>
       <button class="btn btn-secondary" data-limpiar>🗑️ Limpiar campos</button>
@@ -473,7 +475,6 @@ function viewEstadoPedidoFicha(slug, modo = 'avanzar'){
     </div>
   `;
 }
-
 function viewNotFound(){
   return `<div class="card"><div class="alert alert-warning"><h3>Página no encontrada</h3></div><a class="btn btn-primary" href="#/estado-pedido">Volver</a></div>`;
 }
@@ -515,23 +516,40 @@ Muchas gracias`;
 
 /* ===== PREVIEW FICHA ===== */
 function montarFormularioFicha(slug){
-  const ta = document.getElementById('preview');
-  if(!ta) return;
-  const render = ()=>{ estadoActual = getEstadoPorSlug(slug); ta.value = plantillaEstadoPedido(); };
-  render();
-  document.querySelectorAll('[data-campo]').forEach(inp=>{
-    inp.addEventListener('input', ()=>{ state.datos[inp.dataset.campo] = inp.value; render(); });
-  });
-  document.querySelector('[data-copiar]')?.addEventListener('click', e=>{
-    copiarTexto(ta.value).then(ok=>{
-      if(ok){ e.target.textContent='✅ Copiado'; setTimeout(()=>e.target.textContent='📋 Copiar nota',2000); toast('Nota copiada'); }
+  // Aseguramos que el DOM ya está pintado
+  requestAnimationFrame(()=>{
+    const ta = document.getElementById('preview');
+    if(!ta) return;
+    estadoActual = getEstadoPorSlug(slug);
+
+    const refrescar = ()=>{ ta.value = plantillaEstadoPedido(); };
+
+    // Listener en cada campo del formulario
+    document.querySelectorAll('[data-campo]').forEach(inp=>{
+      inp.addEventListener('input', ()=>{
+        state.datos[inp.dataset.campo] = inp.value;
+        refrescar();
+      });
     });
-  });
-  document.querySelector('[data-limpiar]')?.addEventListener('click', ()=>{
-    state.datos = {};
-    document.querySelectorAll('[data-campo]').forEach(inp=>{ inp.value=''; });
-    render();
-    toast('Campos limpiados');
+
+    // Copiar
+    document.querySelector('[data-copiar]')?.addEventListener('click', e=>{
+      copiarTexto(ta.value).then(ok=>{
+        if(ok){
+          e.target.textContent='✅ Copiado';
+          setTimeout(()=>e.target.textContent='📋 Copiar nota',2000);
+          toast('Nota copiada');
+        }
+      });
+    });
+
+    // Limpiar
+    document.querySelector('[data-limpiar]')?.addEventListener('click', ()=>{
+      state.datos = {};
+      document.querySelectorAll('[data-campo]').forEach(inp=>{ inp.value=''; });
+      refrescar();
+      toast('Campos limpiados');
+    });
   });
 }
 
